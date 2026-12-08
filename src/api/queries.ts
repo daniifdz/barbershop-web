@@ -1,11 +1,12 @@
 import { QueryClient, queryOptions, useQuery } from '@tanstack/react-query'
+import { session } from '../auth/session'
 import { api, unwrap } from './client'
 import { ApiError } from './errors'
 
 const MAX_RETRIES = 2
 
 export function createQueryClient(overrides: { retry?: false } = {}) {
-  return new QueryClient({
+  const client = new QueryClient({
     defaultOptions: {
       queries: {
         staleTime: 60_000,
@@ -17,6 +18,16 @@ export function createQueryClient(overrides: { retry?: false } = {}) {
       mutations: { retry: false },
     },
   })
+
+  // Nothing fetched for one session may survive it: expiry, logout, or another account in another tab.
+  let token = session.token()
+  session.subscribe(() => {
+    const next = session.token()
+    if (token && next !== token) client.clear()
+    token = next
+  })
+
+  return client
 }
 
 export const servicesQuery = queryOptions({

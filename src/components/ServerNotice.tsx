@@ -15,6 +15,9 @@ export function ServerNotice() {
     refetchOnWindowFocus: false,
   })
   const [slow, setSlow] = useState(false)
+  // Once the server has answered it is awake, even if the query cache is cleared at logout.
+  const [awake, setAwake] = useState(false)
+  if (health.isSuccess && !awake) setAwake(true)
 
   useEffect(() => {
     const timer = setTimeout(() => setSlow(true), SHOW_AFTER_MS)
@@ -30,7 +33,7 @@ export function ServerNotice() {
             Volver a intentar
           </button>
         </p>
-      ) : health.isPending && slow ? (
+      ) : health.isPending && slow && !awake ? (
         <p>
           <span className="server-notice__dot" aria-hidden="true" />
           Arrancando el servidor… puede tardar cerca de un minuto.

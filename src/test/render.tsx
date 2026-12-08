@@ -14,13 +14,14 @@ function Location() {
 export function renderApp(path: string, { signedIn = false } = {}) {
   if (signedIn) session.start('test-token')
   const user = userEvent.setup()
+  const client = createQueryClient({ retry: false })
   render(
-    <QueryClientProvider client={createQueryClient({ retry: false })}>
+    <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[path]}>
         <App />
         <Location />
       </MemoryRouter>
     </QueryClientProvider>,
   )
-  return { user }
+  return { user, client }
 }
