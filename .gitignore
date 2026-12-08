@@ -17,3 +17,6 @@ dist/
 .claude/
 coverage/
 *.tsbuildinfo
+
+# local screenshots
+screenshots/
