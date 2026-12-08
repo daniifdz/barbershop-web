@@ -81,3 +81,22 @@ describe('my appointments', () => {
     expect(await screen.findByText('Todavía no tienes citas.')).toBeInTheDocument()
   })
 })
+
+describe('cancellation rejected by the API', () => {
+  it.each([
+    [409, 'appointment already started', 'No se puede cancelar: la cita ya estaba cancelada o ya ha empezado.'],
+    [404, 'appointment not found', 'No encontramos esa cita en tu cuenta.'],
+    [400, 'something unexpected', 'No hemos podido cancelar la cita.'],
+    [403, 'forbidden', 'No hemos podido cancelar la cita.'],
+  ])('explains a %i (%s) without blaming the server', async (status, detail, message) => {
+    serve([appointment(11, '2099-06-15T08:00:00Z')])
+    server.use(http.post(url('/appointments/11/cancel'), () => HttpResponse.json({ detail }, { status })))
+    const { user } = renderApp('/mis-citas', { signedIn: true })
+    await user.click(await screen.findByRole('button', { name: /Cancelar cita del/ }))
+    await user.click(screen.getByRole('button', { name: 'Cancelar la cita' }))
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(message)
+    expect(alert).not.toHaveTextContent('por nuestra parte')
+  })
+})

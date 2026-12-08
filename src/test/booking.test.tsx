@@ -1,6 +1,7 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { focusManager } from '@tanstack/react-query'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderApp } from './render'
 import { server, url } from './server'
 
@@ -120,5 +121,84 @@ describe('booking', () => {
     expect(screen.getByRole('button', { name: 'miércoles, 9 de diciembre' })).toHaveFocus()
     await user.keyboard('{ArrowDown}')
     expect(screen.getByRole('button', { name: 'miércoles, 16 de diciembre' })).toHaveFocus()
+  })
+})
+
+describe('booking rejected by the API', () => {
+  it.each([
+    [400, { detail: 'something unexpected' }, 'No hemos podido reservar esa cita. Elige otra hora u otro día.'],
+    [422, { detail: [{ type: 'value_error', loc: ['body', 'starts_at'], msg: 'bad' }] }, 'No hemos podido reservar esa cita.'],
+    [422, { detail: 'cannot book in the past' }, 'Esa hora ya ha pasado. Elige otra.'],
+    [404, { detail: 'barber not found' }, 'Ese servicio o barbero ya no está disponible.'],
+    [429, { detail: 'rate limited' }, 'Has hecho demasiados intentos seguidos.'],
+  ])('explains a %i without blaming the server', async (status, body, message) => {
+    server.use(
+      availability(() => [NINE]),
+      http.post(url('/appointments'), () => HttpResponse.json(body, { status })),
+    )
+    const { user } = renderApp('/reservar', { signedIn: true })
+    await chooseSlot(user, '10:00')
+    await user.click(screen.getByRole('button', { name: 'Confirmar reserva' }))
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(message)
+    expect(alert).not.toHaveTextContent(/por nuestra parte|campos marcados/)
+  })
+})
+
+describe('chosen time that stops being available', () => {
+  const comeBackToTheTab = () =>
+    act(() => {
+      focusManager.setFocused(false)
+      focusManager.setFocused(true)
+    })
+  afterEach(() => focusManager.setFocused(undefined))
+
+  it('warns, clears it from the URL and focuses the list', async () => {
+    let slots = [NINE, HALF]
+    server.use(availability(() => slots))
+    const { user } = renderApp('/reservar', { signedIn: true })
+    await chooseSlot(user, '10:00')
+    expect(screen.getByTestId('location')).toHaveTextContent('hueco')
+
+    slots = [HALF]
+    comeBackToTheTab()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ese hueco se acaba de ocupar')
+    const list = screen.getByRole('group', { name: 'Huecos disponibles' })
+    await waitFor(() => expect(list).toHaveFocus())
+    expect(screen.getByTestId('location')).not.toHaveTextContent('hueco')
+    expect(screen.getByTestId('location')).toHaveTextContent('servicio=1&dia=2026-12-09')
+    expect(screen.getByRole('button', { name: 'Confirmar reserva' })).toBeDisabled()
+  })
+
+  it('also warns for a link that arrives with a time already gone', async () => {
+    server.use(availability(() => [HALF]))
+    renderApp(`/reservar?servicio=1&dia=2026-12-09&hueco=${encodeURIComponent(NINE)}`, { signedIn: true })
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ese hueco se acaba de ocupar')
+    expect(screen.getByTestId('location')).not.toHaveTextContent('hueco')
+  })
+
+  it('does not warn about the time you have just booked yourself', async () => {
+    let slots = [NINE, HALF]
+    server.use(
+      availability(() => slots),
+      http.post(url('/appointments'), () => {
+        slots = [HALF]
+        return HttpResponse.json(
+          { id: 5, barber_id: 1, service_id: 1, starts_at: NINE, ends_at: HALF, status: 'confirmed' },
+          { status: 201 },
+        )
+      }),
+    )
+    const { user } = renderApp('/reservar', { signedIn: true })
+    await chooseSlot(user, '10:00')
+    await user.click(screen.getByRole('button', { name: 'Confirmar reserva' }))
+    await screen.findByRole('heading', { name: 'Cita reservada' })
+    await user.click(screen.getByRole('button', { name: 'Reservar otra cita' }))
+
+    expect(await screen.findByRole('heading', { name: 'Reserva tu cita' })).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })

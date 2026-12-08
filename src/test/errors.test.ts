@@ -49,3 +49,9 @@ describe('normalizeError', () => {
     expect(normalizeError(new Error('x')).fields).toEqual({})
   })
 })
+
+describe('normalizeError on 4xx', () => {
+  it.each([400, 401, 403, 404, 405, 409, 413, 422, 429])('never blames the server for a %i', (status) => {
+    expect(normalizeError(apiError(status, 'whatever')).message).not.toContain('por nuestra parte')
+  })
+})

@@ -17,6 +17,14 @@ const EXPLANATIONS: Record<AppointmentState, string | null> = {
   cancelled: 'Ya está cancelada.',
 }
 const CONFLICT = 'No se puede cancelar: la cita ya estaba cancelada o ya ha empezado.'
+const GONE = 'No encontramos esa cita en tu cuenta. Hemos actualizado la lista.'
+const REJECTED = 'No hemos podido cancelar la cita. Actualiza la página e inténtalo de nuevo.'
+
+function cancelError(error: unknown): NormalizedError {
+  if (error instanceof ApiError && error.status === 409) return { message: CONFLICT, fields: {} }
+  if (error instanceof ApiError && error.status === 404) return { message: GONE, fields: {} }
+  return normalizeError(error, REJECTED)
+}
 
 type Feedback = { ok: true } | { ok: false; error: NormalizedError }
 
@@ -48,11 +56,7 @@ export default function Appointments() {
     mutationFn: (id: number) =>
       unwrap(api.POST('/appointments/{appointment_id}/cancel', { params: { path: { appointment_id: id } } })),
     onSuccess: () => setFeedback({ ok: true }),
-    onError: (error) =>
-      setFeedback({
-        ok: false,
-        error: error instanceof ApiError && error.status === 409 ? { message: CONFLICT, fields: {} } : normalizeError(error),
-      }),
+    onError: (error) => setFeedback({ ok: false, error: cancelError(error) }),
     onSettled: () => {
       setTarget(undefined)
       void queryClient.invalidateQueries({ queryKey: appointmentsKey })

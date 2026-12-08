@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { api, unwrap, type NewAppointment } from '../api/client'
 import { ApiError, normalizeError, type NormalizedError } from '../api/errors'
@@ -10,7 +10,12 @@ import { BOOKING_MONTHS_AHEAD } from '../config'
 import { formatPrice } from '../lib/money'
 import { addMonths, formatDay, formatHour, formatInstantDay, isDay, todayInMadrid } from '../lib/time'
 
-const TAKEN = 'Ese hueco se acaba de ocupar. Hemos actualizado la lista: elige otra hora.'
+const TAKEN: NormalizedError = {
+  message: 'Ese hueco se acaba de ocupar. Hemos actualizado la lista: elige otra hora.',
+  fields: {},
+}
+const GONE = 'Ese servicio o barbero ya no está disponible. Vuelve a elegirlos.'
+const REJECTED = 'No hemos podido reservar esa cita. Elige otra hora u otro día.'
 
 function Step({ number, title, children }: { number: number; title: string; children: ReactNode }) {
   return (
@@ -53,8 +58,7 @@ export default function Booking() {
   // Only a time the API is offering right now can be selected.
   const slot = slotParam && slots?.includes(slotParam) ? slotParam : undefined
 
-  const choose = (changes: Record<string, string | null>) => {
-    setFailure(undefined)
+  const updateUrl = (changes: Record<string, string | null>) =>
     setParams(
       (current) => {
         const next = new URLSearchParams(current)
@@ -66,27 +70,50 @@ export default function Booking() {
       },
       { replace: true, preventScrollReset: true },
     )
+
+  const choose = (changes: Record<string, string | null>) => {
+    setFailure(undefined)
+    updateUrl(changes)
+  }
+
+  const dropTakenTime = () => {
+    updateUrl({ hueco: null })
+    slotList.current?.focus()
   }
 
   const booking = useMutation({
     // starts_at goes back exactly as the API sent it.
     mutationFn: (body: NewAppointment) => unwrap(api.POST('/appointments', { body })),
     onSuccess: () => {
+      // The booked time leaves the list on the next refresh: it must not count as taken by someone else.
+      choose({ hueco: null })
       void queryClient.invalidateQueries({ queryKey: appointmentsKey })
       void queryClient.invalidateQueries({ queryKey: availabilityKey })
     },
     onError: (error) => {
       if (error instanceof ApiError && error.status === 409) {
         // Keep service, barber and day; drop only the time, refresh the list and go to it.
-        choose({ hueco: null })
-        setFailure({ message: TAKEN, fields: {} })
+        setFailure(TAKEN)
+        dropTakenTime()
         void queryClient.invalidateQueries({ queryKey: availabilityKey })
-        slotList.current?.focus()
+      } else if (error instanceof ApiError && error.status === 404) {
+        setFailure({ message: GONE, fields: {} })
+        void queryClient.invalidateQueries({ queryKey: servicesQuery.queryKey })
+        void queryClient.invalidateQueries({ queryKey: barbersQuery.queryKey })
       } else {
-        setFailure(normalizeError(error))
+        setFailure(normalizeError(error, REJECTED))
       }
     },
   })
+
+  // The chosen time can also disappear on its own: a refresh on coming back to the tab, or an old link.
+  const vanished =
+    slotParam && availability.isSuccess && !availability.isFetching && !slot && !booking.isPending && !booking.isSuccess ? slotParam : undefined
+  if (vanished && failure !== TAKEN) setFailure(TAKEN)
+  const onVanished = useEffectEvent(dropTakenTime)
+  useEffect(() => {
+    if (vanished) onVanished()
+  }, [vanished])
 
   useEffect(() => {
     if (booking.isSuccess) done.current?.focus()
@@ -127,6 +154,8 @@ export default function Booking() {
   }
 
   const loadError = services.error ?? barbers.error
+  // Present only when everything needed to book is chosen.
+  const order = service && barber && slot ? { service_id: service.id, barber_id: barber.id, starts_at: slot } : undefined
 
   return (
     <main id="contenido" tabIndex={-1} className="page">
@@ -252,8 +281,10 @@ export default function Booking() {
               <button
                 type="button"
                 className="btn btn--primary btn--block"
-                disabled={!service || !barber || !slot || booking.isPending}
-                onClick={() => booking.mutate({ service_id: service!.id, barber_id: barber!.id, starts_at: slot! })}
+                disabled={!order || booking.isPending}
+                onClick={() => {
+                  if (order) booking.mutate(order)
+                }}
               >
                 {booking.isPending ? 'Reservando…' : 'Confirmar reserva'}
               </button>

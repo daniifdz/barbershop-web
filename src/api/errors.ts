@@ -27,6 +27,17 @@ interface ValidationItem {
 }
 
 const GENERIC = 'Algo ha fallado por nuestra parte. Inténtalo de nuevo en unos minutos.'
+const TOO_MANY = 'Has hecho demasiados intentos seguidos. Espera un momento y vuelve a probar.'
+const REJECTED = 'No hemos podido completar la petición. Revisa los datos e inténtalo de nuevo.'
+
+// A 4xx is about the request, so none of these blames the server.
+const BY_STATUS: Record<number, string> = {
+  403: 'Tu cuenta no tiene permiso para hacer esto.',
+  404: 'No hemos encontrado lo que buscabas.',
+  409: 'Los datos han cambiado mientras tanto. Actualiza la página e inténtalo de nuevo.',
+  422: 'Revisa los datos e inténtalo de nuevo.',
+  429: TOO_MANY,
+}
 
 // Known English messages from the API. Anything else gets a neutral Spanish message.
 const DETAILS: [RegExp, string][] = [
@@ -54,8 +65,11 @@ function translate(detail: unknown): string | undefined {
   return DETAILS.find(([pattern]) => pattern.test(detail))?.[1]
 }
 
-/** Maps any thrown value (422 with array or string detail, 5xx, offline) to messages for the UI. */
-export function normalizeError(error: unknown): NormalizedError {
+/**
+ * Maps any thrown value (422 with array or string detail, other 4xx, 5xx, offline) to messages for the UI.
+ * `rejected` says what failed, for screens with no fields to mark: it replaces the neutral 4xx messages.
+ */
+export function normalizeError(error: unknown, rejected?: string): NormalizedError {
   if (!(error instanceof ApiError)) return { message: GENERIC, fields: {} }
   const { status, detail, requestId } = error
 
@@ -70,12 +84,13 @@ export function normalizeError(error: unknown): NormalizedError {
       const field = item.loc?.filter((part) => part !== 'body' && part !== 'query' && part !== 'path').at(-1)
       if (typeof field === 'string') fields[field] ??= fieldMessage(field, item)
     }
-    const message = Object.keys(fields).length ? 'Revisa los campos marcados.' : 'Revisa los datos e inténtalo de nuevo.'
+    const message = rejected ?? (Object.keys(fields).length ? 'Revisa los campos marcados.' : BY_STATUS[422])
     return { message, fields }
   }
 
   const known = translate(detail)
   const fields: Record<string, string> = {}
   if (known === 'Ya existe una cuenta con ese correo.') fields.email = known
-  return { message: known ?? (status === 422 ? 'Revisa los datos e inténtalo de nuevo.' : GENERIC), fields }
+  const neutral = status === 429 ? TOO_MANY : (rejected ?? BY_STATUS[status] ?? REJECTED)
+  return { message: known ?? neutral, fields }
 }
