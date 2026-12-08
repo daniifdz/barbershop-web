@@ -23,8 +23,8 @@ type Images = Record<
 export const images: Images = {
   hero: { id: 'hero', description: 'Sillón de barbero', ratio: 'apaisada', tone: 'obsidiana' },
   visit: { id: 'visit', description: 'El local visto desde la puerta', ratio: 'apaisada', tone: 'cuarzo' },
-  servicesHands: { id: 'services-hands', description: 'Manos y herramientas', ratio: 'vertical', tone: 'obsidiana' },
-  servicesTowels: { id: 'services-towels', description: 'Toallas y brocha sobre cuarzo', ratio: 'vertical', tone: 'cuarzo' },
+  servicesHands: { id: 'services-hands', description: 'Manos y herramientas', ratio: 'apaisada', tone: 'obsidiana' },
+  servicesTowels: { id: 'services-towels', description: 'Toallas y brocha sobre cuarzo', ratio: 'apaisada', tone: 'cuarzo' },
   galleryTall: { id: 'gallery-tall', description: 'Pareja blanco y negro', ratio: 'vertical', tone: 'cuarzo' },
   gallerySquare: { id: 'gallery-square', description: 'Corte a tijera', ratio: 'cuadrada', tone: 'obsidiana' },
   galleryWide: { id: 'gallery-wide', description: 'Detalle del mostrador', ratio: 'apaisada', tone: 'cuarzo' },

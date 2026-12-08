@@ -61,14 +61,14 @@ function Services() {
 }
 
 export default function Landing() {
-  const root = useRef<HTMLDivElement>(null)
-  useEffect(() => startMotion(root.current!), [])
+  const main = useRef<HTMLElement>(null)
+  useEffect(() => startMotion(main.current!), [])
 
   return (
-    <div ref={root}>
-      <main id="contenido" tabIndex={-1}>
+    <>
+      <main id="contenido" tabIndex={-1} ref={main}>
         <section className="hero hero--place" data-enter="" aria-labelledby="hero-h">
-          <Picture image={images.hero} className="hero__bg" eager />
+          <Picture image={images.hero} className="hero__bg" eager layer />
           <div className="wrap">
             <div className="hero-text">
               <div className="hero__text">
@@ -86,10 +86,13 @@ export default function Landing() {
         </section>
 
         <section className="section" id="visita" data-place="visit" aria-labelledby="visit-h">
-          <div className="wrap grid grid--top">
-            <div className="span-6 visit-col">
+          <div className="wrap">
+            <div className="section-head">
               <h2 id="visit-h">Visita la barbería</h2>
-              <div className="visit visit--card">
+            </div>
+            <div className="grid">
+              <div className="span-6">
+                <div className="visit visit--card">
                 <div className="visit__cols">
                   <div className="visit__col stack">
                     <address className="visit__address">
@@ -108,30 +111,23 @@ export default function Landing() {
                     <Hours />
                   </div>
                 </div>
-                <ul className="visit__rows">
-                  <li>
-                    <span>Citas</span>
-                    <span>Online, con tu cuenta</span>
-                  </li>
-                </ul>
+                </div>
               </div>
-            </div>
-            <div className="span-6">
-              <Picture image={images.visit} />
+              <div className="span-6">
+                <Picture image={images.visit} />
+              </div>
             </div>
           </div>
         </section>
 
         <section className="section ground-surface" id="servicios" aria-labelledby="services-h">
-          <div className="wrap grid grid--top">
-            <div className="span-6">
-              <div className="section-head">
-                <h2 id="services-h">Servicios y precios</h2>
-                <p>Elige uno y pasas directo a escoger día y hora.</p>
-              </div>
-              <Services />
+          <div className="wrap">
+            <div className="section-head">
+              <h2 id="services-h">Servicios de la barbería</h2>
+              <p>Elige uno, reserva online con tu cuenta y pasas directo a escoger día y hora.</p>
             </div>
-            <div className="span-6 pair">
+            <Services />
+            <div className="pair">
               <Picture image={images.servicesHands} />
               <Picture image={images.servicesTowels} />
             </div>
@@ -141,28 +137,23 @@ export default function Landing() {
         <section className="section" id="galeria" aria-labelledby="gallery-h">
           <div className="wrap">
             <div className="section-head">
-              <h2 id="gallery-h">El local y el oficio</h2>
+              <h2 id="gallery-h">La barbería por dentro</h2>
             </div>
-            <div className="grid grid--top">
-              <div className="span-5">
-                <Picture image={images.galleryTall} />
-              </div>
-              <div className="span-4">
-                <Picture image={images.gallerySquare} />
-              </div>
-              <div className="span-3">
-                <Picture image={images.galleryWide} />
-              </div>
+            <div className="trio">
+              <Picture image={images.galleryTall} />
+              <Picture image={images.gallerySquare} />
+              <Picture image={images.galleryWide} />
             </div>
           </div>
         </section>
 
         <section className="section statement" data-moment="word-highlight" aria-label="Cómo funciona la cita">
           <div className="wrap">
-            <p className="mo-wh__text">
+            {/* a group, not a <p>: the motion script labels this element, and a paragraph cannot be labelled */}
+            <div className="mo-wh__text" role="group">
               Eliges servicio, barbero y <strong>hora</strong> desde el móvil. La cita queda guardada en tu cuenta y, si te surge
               algo, la cancelas antes de que empiece.
-            </p>
+            </div>
           </div>
         </section>
       </main>
@@ -206,6 +197,6 @@ export default function Landing() {
         </div>
       </footer>
       <ActionBar />
-    </div>
+    </>
   )
 }
