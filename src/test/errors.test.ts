@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest'
+import { ApiError, normalizeError } from '../api/errors'
+
+const apiError = (status: number, detail?: unknown, requestId: string | null = null) => new ApiError(status, detail, requestId)
+
+describe('normalizeError', () => {
+  it('maps a 422 array to field messages', () => {
+    // Shape taken from the real API.
+    const result = normalizeError(
+      apiError(422, [
+        { type: 'value_error', loc: ['body', 'email'], msg: 'value is not a valid email address' },
+        { type: 'string_too_short', loc: ['body', 'password'], msg: 'String should…', ctx: { min_length: 8 } },
+        { type: 'string_too_short', loc: ['body', 'full_name'], msg: 'String should…', ctx: { min_length: 1 } },
+        { type: 'missing', loc: ['body', 'phone'], msg: 'Field required' },
+      ]),
+    )
+    expect(result.message).toBe('Revisa los campos marcados.')
+    expect(result.fields).toEqual({
+      email: 'Escribe un correo válido, como nombre@dominio.es.',
+      password: 'Escribe al menos 8 caracteres.',
+      full_name: 'Este campo es obligatorio.',
+      phone: 'Este campo es obligatorio.',
+    })
+  })
+
+  it('handles a 422 array with no field', () => {
+    expect(normalizeError(apiError(422, [{ type: 'json_invalid', loc: ['body'], msg: 'x' }]))).toEqual({
+      message: 'Revisa los datos e inténtalo de nuevo.',
+      fields: {},
+    })
+  })
+
+  it('handles a 422 string, translated when known and neutral when not', () => {
+    expect(normalizeError(apiError(422, 'email already registered'))).toEqual({
+      message: 'Ya existe una cuenta con ese correo.',
+      fields: { email: 'Ya existe una cuenta con ese correo.' },
+    })
+    expect(normalizeError(apiError(422, 'something odd')).message).toBe('Revisa los datos e inténtalo de nuevo.')
+  })
+
+  it('hides server details and keeps the request id', () => {
+    const result = normalizeError(apiError(500, 'Traceback…', 'abc123'))
+    expect(result.message).not.toContain('Traceback')
+    expect(result.requestId).toBe('abc123')
+  })
+
+  it('has a message for no connection and for unknown values', () => {
+    expect(normalizeError(apiError(0)).message).toMatch(/conectar/)
+    expect(normalizeError(new Error('x')).fields).toEqual({})
+  })
+})
