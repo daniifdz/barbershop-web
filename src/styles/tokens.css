@@ -1,0 +1,36 @@
+/* "Cuarzo y obsidiana". Palette and type go into the design kit's tokens (public/assets/system.css),
+   which already defines spacing (--s-*), radii (--r-*) and the type scale (--t-*). */
+:root {
+  --p-bg: #f8f7f5;
+  --p-surface: #eeebe7;
+  --p-ink: #141416;
+  --p-muted: #5b5955;
+  --p-accent: #141416;
+  --p-accent-ink: #f8f7f5;
+  --p-action: #141416;
+  --p-action-ink: #f8f7f5;
+  --p-inv-bg: #141416;
+  --p-inv-surface: #212123;
+  --p-inv-ink: #f8f7f5;
+  --p-inv-muted: #a5a29d;
+  --p-inv-accent: #f8f7f5;
+  --p-inv-accent-ink: #141416;
+  --p-inv-action: #f8f7f5;
+  --p-inv-action-ink: #141416;
+
+  --font-display: 'EB Garamond', Georgia, serif;
+  --font-text: 'Jost', system-ui, sans-serif;
+  --display-weight: 400;
+  --display-tracking: -0.012em;
+
+  /* app tokens */
+  --quartz: #e6e2dc;
+  --quartz-vein: #fbfaf8;
+  --obsidian: #1b1b1e;
+  --obsidian-vein: #37373d;
+  --card-bg: #ffffff;
+  --danger: #8f2318;
+  --danger-surface: #f7e9e6;
+  /* control borders need 3:1 against the page */
+  --control-line: #85827b;
+}
