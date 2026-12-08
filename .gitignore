@@ -11,3 +11,9 @@ dist/
 *.log
 .vscode/*
 !.vscode/extensions.json
+
+# local tooling
+.taste-skill/
+.claude/
+coverage/
+*.tsbuildinfo
