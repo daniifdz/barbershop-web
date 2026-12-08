@@ -66,7 +66,8 @@ Copy `.env.example` to `.env`. Everything prefixed with `VITE_` is embedded in t
 
 **Taken slot (409).** Someone else can book a time between loading the list and confirming. The app explains
 it, reloads the available times, keeps the chosen service, barber and day, clears only the time and moves
-focus to the list.
+focus to the list. The same happens if the chosen time disappears on its own, for example when the list
+refreshes on returning to the tab.
 
 **Time zone.** The API returns UTC. Instants are always parsed with their offset and shown in
 `Europe/Madrid`, whatever the browser's time zone; "today" is also Madrid's. `starts_at` is sent back
@@ -79,11 +80,13 @@ loading, empty and error states.
 
 **Errors.** `src/api/errors.ts` turns every failure into one shape: a message plus per field messages. It
 handles `422` with `detail` as an array or a string, never shows server internals, and prints the
-`X-Request-ID` of a 5xx when readable.
+`X-Request-ID` of a 5xx when readable. A 4xx never blames the server, and booking and cancelling have
+their own messages.
 
 **Session.** The JWT (30 minutes, no refresh) is kept in `localStorage`. A `401` ends the session and sends
 the user to the login page, which returns them to where they were. The booking choice lives in the URL, so
-it survives that trip and a reload.
+it survives that trip and a reload. Login and register requests never carry the token. When a session ends
+the query cache is emptied, and if `localStorage` is blocked or full the token is kept in memory.
 
 **Money and joins.** Prices arrive as strings and are formatted with `Intl` without float arithmetic.
 `/appointments/me` carries only ids, so names and prices are joined on the client; the price shown is the
