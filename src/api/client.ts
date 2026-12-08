@@ -14,15 +14,19 @@ export type NewAppointment = Schemas['AppointmentCreate']
 export type Credentials = Schemas['LoginRequest']
 export type NewUser = Schemas['UserCreate']
 
+// Signing in and signing up never use the current session: a stale token must not travel with them,
+// and their 401 is about the credentials, not about the session.
+const PUBLIC: string[] = ['/auth/login', '/auth/register'] satisfies (keyof paths)[]
+
 const auth: Middleware = {
-  onRequest({ request }) {
+  onRequest({ request, schemaPath }) {
+    if (PUBLIC.includes(schemaPath)) return request
     const token = session.token()
     if (token) request.headers.set('Authorization', `Bearer ${token}`)
     return request
   },
   onResponse({ request, response }) {
-    // Only a request that carried a token can mean "your session ended". A wrong password on
-    // /auth/login is also a 401 and must stay on the form.
+    // Only a request that carried the current token can mean "your session ended".
     const sent = request.headers.get('Authorization')
     if (response.status === 401 && sent && sent === `Bearer ${session.token()}`) session.end('expired')
     return response

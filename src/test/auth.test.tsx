@@ -1,6 +1,8 @@
 import { screen, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
+import { api, unwrap } from '../api/client'
+import { normalizeError } from '../api/errors'
 import { session } from '../auth/session'
 import { renderApp } from './render'
 import { server, url } from './server'
@@ -50,6 +52,36 @@ describe('login', () => {
     await fillLogin(user, 'secreta123')
 
     expect(await screen.findByRole('alert')).toHaveTextContent('req-42')
+  })
+})
+
+describe('public auth endpoints', () => {
+  // Asked of the client directly: with a token stored, the app does not show the login form.
+  it('send no token, and a wrong password does not end the stored session as expired', async () => {
+    const sent: (string | null)[] = []
+    server.use(
+      http.post(url('/auth/login'), ({ request }) => {
+        sent.push(request.headers.get('Authorization'))
+        return HttpResponse.json({ detail: 'incorrect email or password' }, { status: 401 })
+      }),
+      http.post(url('/auth/register'), ({ request }) => {
+        sent.push(request.headers.get('Authorization'))
+        return HttpResponse.json({ detail: 'invalid or missing token' }, { status: 401 })
+      }),
+    )
+    session.start('old-token')
+
+    const error = await unwrap(api.POST('/auth/login', { body: { email: 'ana@example.com', password: 'mala' } })).catch(
+      (reason: unknown) => reason,
+    )
+    await unwrap(
+      api.POST('/auth/register', { body: { email: 'ana@example.com', password: 'secreta123', full_name: 'Ana', phone: '600000000' } }),
+    ).catch(() => {})
+
+    expect(normalizeError(error).message).toBe('El correo o la contraseña no son correctos.')
+    expect(sent).toEqual([null, null])
+    expect(session.token()).toBe('old-token')
+    expect(session.endReason()).toBeNull()
   })
 })
 
