@@ -74,9 +74,11 @@ refreshes on returning to the tab.
 exactly as the API returned it, and only times the API offers can be selected. The calendar goes three
 months ahead.
 
-**Cold start.** The API sleeps on Render's free plan and takes about 50 s to wake. The app pings `/health`
-on load, shows a discreet "Arrancando el servidor…" notice if the answer is slow, and every screen has
-loading, empty and error states.
+**Cold start.** The API sleeps on Render's free plan and takes about 50 s to wake. The notice
+follows the app's own first requests (services and barbers), not a `/health` ping, which an ad blocker can
+block while the API is fine. It shows a discreet "Arrancando el servidor…" if they are slow, and "El
+servidor no responde" only when they fail after their retries (10 s per attempt, about 85 s in all).
+Every screen has loading, empty and error states.
 
 **Errors.** `src/api/errors.ts` turns every failure into one shape: a message plus per field messages. It
 handles `422` with `detail` as an array or a string, never shows server internals, and prints the
