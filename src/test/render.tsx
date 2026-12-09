@@ -11,10 +11,11 @@ function Location() {
   return <output data-testid="location">{pathname + search}</output>
 }
 
-export function renderApp(path: string, { signedIn = false } = {}) {
+/** `patient`: the app's real retry policy, for tests of the start-up notice. */
+export function renderApp(path: string, { signedIn = false, patient = false } = {}) {
   if (signedIn) session.start('test-token')
   const user = userEvent.setup()
-  const client = createQueryClient({ retry: false })
+  const client = createQueryClient(patient ? {} : { retry: false })
   render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[path]}>

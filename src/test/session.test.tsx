@@ -39,12 +39,17 @@ describe('query cache at the end of a session', () => {
   it('does not bring back the "starting the server" notice', async () => {
     server.use(appointments())
     const { user } = renderApp('/mis-citas', { signedIn: true })
-    // Past the delay after which a pending ping shows the notice.
+    await screen.findByText('Todavía no tienes citas.')
+    // Past the delay after which pending first requests show the notice.
     await new Promise((resolve) => setTimeout(resolve, 1600))
     server.use(
-      http.get(url('/health'), async () => {
+      http.get(url('/services'), async () => {
         await delay(200)
-        return HttpResponse.json({ status: 'ok' })
+        return HttpResponse.json([])
+      }),
+      http.get(url('/barbers'), async () => {
+        await delay(200)
+        return HttpResponse.json([])
       }),
     )
 
