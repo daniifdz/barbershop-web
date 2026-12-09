@@ -279,6 +279,33 @@
   border: 1px solid var(--control-line);
   border-radius: var(--r-sm);
 }
+.field__control {
+  position: relative;
+}
+.field__control--action input {
+  padding-right: 48px;
+}
+.field__toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.field__toggle:hover {
+  color: inherit;
+}
+.field__toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
 .field input[aria-invalid='true'] {
   border-color: var(--danger);
 }

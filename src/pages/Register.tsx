@@ -8,6 +8,7 @@ import { destination } from '../auth/destination'
 import { registerSchema } from '../auth/schemas'
 import { useAuth } from '../auth/useAuth'
 import { Field } from '../components/Field'
+import { PasswordField } from '../components/PasswordField'
 import { ErrorNotice } from '../components/states'
 
 const FIELDS = ['full_name', 'email', 'phone', 'password'] as const
@@ -61,7 +62,7 @@ export default function Register() {
           <Field label="Nombre y apellidos" autoComplete="name" error={errors.full_name?.message} {...register('full_name')} />
           <Field label="Correo" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
           <Field label="Teléfono" type="tel" autoComplete="tel" error={errors.phone?.message} {...register('phone')} />
-          <Field label="Contraseña" type="password" autoComplete="new-password" hint="Mínimo 8 caracteres." error={errors.password?.message} {...register('password')} />
+          <PasswordField label="Contraseña" autoComplete="new-password" hint="Mínimo 8 caracteres." error={errors.password?.message} {...register('password')} />
           {failure && <ErrorNotice error={failure} />}
           <button type="submit" className="btn btn--primary btn--block" disabled={isSubmitting}>
             {isSubmitting ? 'Creando cuenta…' : 'Crear cuenta'}

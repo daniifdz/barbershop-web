@@ -8,6 +8,7 @@ import type { LoginState } from '../auth/RequireAuth'
 import { loginSchema } from '../auth/schemas'
 import { useAuth } from '../auth/useAuth'
 import { Field } from '../components/Field'
+import { PasswordField } from '../components/PasswordField'
 import { ErrorNotice } from '../components/states'
 
 export default function Login() {
@@ -50,7 +51,7 @@ export default function Login() {
             </p>
           )}
           <Field label="Correo" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
-          <Field label="Contraseña" type="password" autoComplete="current-password" error={errors.password?.message} {...register('password')} />
+          <PasswordField label="Contraseña" autoComplete="current-password" error={errors.password?.message} {...register('password')} />
           {failure && <ErrorNotice error={failure} />}
           <button type="submit" className="btn btn--primary btn--block" disabled={isSubmitting}>
             {isSubmitting ? 'Entrando…' : 'Entrar'}
