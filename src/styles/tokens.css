@@ -33,4 +33,16 @@
   --danger-surface: #f7e9e6;
   /* control borders need 3:1 against the page */
   --control-line: #85827b;
+
+  /* Vertical rhythm. The kit gives each section a whole screen (--h x 100svh) and 120/72 of padding,
+     which leaves 200-700px of empty space inside a section. Here a section is as tall as its content and
+     the space between two sections is 2 x --space-section: 64 at 390, 112 at 1440 (straight line). */
+  --space-section: clamp(32px, 2.29vw + 23.1px, 56px);
+  /* a section's heading to its content: 24 at 390, 40 at 1440 */
+  --space-head: clamp(24px, 1.524vw + 18.06px, 40px);
+  /* the kit's own names, fed from the two above (this file loads after system.css) */
+  --padt: var(--space-section);
+  --padb: var(--space-section);
+  --hpadb: var(--space-section);
+  --head-gap: var(--space-head);
 }

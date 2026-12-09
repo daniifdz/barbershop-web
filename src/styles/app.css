@@ -114,6 +114,29 @@
 }
 
 /* ---------- landing ---------- */
+/* Sections are as tall as their content, not a screen (the kit's --h x 100svh left the voids), and
+   --bar, the phone action bar's height, is reserved once at the foot of the page, not under every
+   section. Spacing comes from --space-section in tokens.css. */
+main > :is(section, .section),
+main > :is(section, .section):not(.hero, .section--hero),
+main > :is(.hero, .section--hero),
+footer.closing {
+  height: auto;
+  min-height: 0;
+  padding-bottom: var(--padb);
+}
+footer.closing {
+  padding-bottom: calc(var(--padb) + var(--bar));
+}
+main > :is(section, .section) > :is(.wrap, .container),
+main > :is(section, .section):not(.hero, .section--hero) > :is(.wrap, .container),
+footer.closing > .wrap {
+  height: auto;
+  flex: 0 0 auto;
+}
+:where(main > :is(section, .section):not(.hero), footer.closing) {
+  display: block;
+}
 .visit__col.stack {
   align-content: start;
 }
