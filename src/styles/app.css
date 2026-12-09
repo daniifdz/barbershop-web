@@ -372,16 +372,22 @@ footer.closing > .wrap {
     opacity: 0.45;
   }
 }
+/* Always whole inside the viewport: both edges are set (never a width plus one edge), they clear a
+   notch (the page uses viewport-fit=cover), and a long text wraps instead of pushing out. */
 .server-notice {
   position: fixed;
-  left: var(--s-4);
-  right: var(--s-4);
-  bottom: calc(var(--s-4) + var(--bar));
+  left: max(var(--s-4), env(safe-area-inset-left));
+  right: max(var(--s-4), env(safe-area-inset-right));
+  bottom: calc(var(--s-4) + var(--bar) + env(safe-area-inset-bottom));
   z-index: 20;
   display: flex;
   pointer-events: none;
 }
 .server-notice p {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: min(100%, 40rem);
+  overflow-wrap: anywhere;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
