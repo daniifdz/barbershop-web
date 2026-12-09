@@ -1,21 +1,38 @@
 import { z } from 'zod'
 
-const email = z.string().trim().min(1, 'Escribe tu correo.').pipe(z.email('Escribe un correo válido, como nombre@dominio.es.'))
+const email = z
+  .string()
+  .trim()
+  .min(1, 'Escribe tu correo.')
+  .pipe(z.email('Escribe un correo válido, como nombre@dominio.es.'))
+
+// Spanish number: 9 digits starting with 6, 7, 8 or 9; spaces and a +34 prefix are allowed.
+const SPANISH_PHONE = /^(?:\+34)?[6-9]\d{8}$/
+
+const phone = z
+  .string()
+  .trim()
+  .min(1, 'Escribe tu teléfono.')
+  .max(20, 'Usa como máximo 20 caracteres.')
+  .refine((value) => SPANISH_PHONE.test(value.replace(/\s/g, '')), {
+    message: 'Escribe un teléfono español de 9 cifras que empiece por 6, 7, 8 o 9, como 612 345 678.',
+  })
 
 export const loginSchema = z.object({
   email,
   password: z.string().min(1, 'Escribe tu contraseña.'),
 })
 
-// Limits copied from the API's UserCreate schema.
+// Limits copied from the API's UserCreate schema (OpenAPI minLength/maxLength).
+export const PASSWORD_MIN = 8
+export const PASSWORD_MAX = 128
+
 export const registerSchema = z.object({
   full_name: z.string().trim().min(1, 'Escribe tu nombre.').max(100, 'Usa como máximo 100 caracteres.'),
   email,
-  phone: z
+  phone,
+  password: z
     .string()
-    .trim()
-    .min(1, 'Escribe tu teléfono.')
-    .max(20, 'Usa como máximo 20 caracteres.')
-    .regex(/^\+?[\d\s-]{9,}$/, 'Escribe un teléfono de al menos 9 cifras.'),
-  password: z.string().min(8, 'Escribe al menos 8 caracteres.').max(128, 'Usa como máximo 128 caracteres.'),
+    .min(PASSWORD_MIN, `Escribe al menos ${PASSWORD_MIN} caracteres.`)
+    .max(PASSWORD_MAX, `Usa como máximo ${PASSWORD_MAX} caracteres.`),
 })

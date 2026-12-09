@@ -5,7 +5,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { api, unwrap } from '../api/client'
 import { ApiError, normalizeError, type NormalizedError } from '../api/errors'
 import { destination } from '../auth/destination'
-import { registerSchema } from '../auth/schemas'
+import { PASSWORD_MAX, PASSWORD_MIN, registerSchema } from '../auth/schemas'
 import { useAuth } from '../auth/useAuth'
 import { Field } from '../components/Field'
 import { PasswordField } from '../components/PasswordField'
@@ -61,8 +61,8 @@ export default function Register() {
         <form className="panel-card form-stack" onSubmit={submit} noValidate>
           <Field label="Nombre y apellidos" autoComplete="name" error={errors.full_name?.message} {...register('full_name')} />
           <Field label="Correo" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
-          <Field label="Teléfono" type="tel" autoComplete="tel" error={errors.phone?.message} {...register('phone')} />
-          <PasswordField label="Contraseña" autoComplete="new-password" hint="Mínimo 8 caracteres." error={errors.password?.message} {...register('password')} />
+          <Field label="Teléfono" type="tel" autoComplete="tel" inputMode="tel" error={errors.phone?.message} {...register('phone')} />
+          <PasswordField label="Contraseña" autoComplete="new-password" hint={`Entre ${PASSWORD_MIN} y ${PASSWORD_MAX} caracteres.`} error={errors.password?.message} {...register('password')} />
           {failure && <ErrorNotice error={failure} />}
           <button type="submit" className="btn btn--primary btn--block" disabled={isSubmitting}>
             {isSubmitting ? 'Creando cuenta…' : 'Crear cuenta'}
