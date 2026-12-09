@@ -1,6 +1,8 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
+import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { renderApp } from './render'
+import { server, url } from './server'
 
 describe.each([
   ['/entrar', 'current-password'],
@@ -30,5 +32,67 @@ describe.each([
     await user.keyboard(' ')
     expect(input).toHaveAttribute('type', 'password')
     expect(screen.getByRole('button', { name: 'Mostrar contraseña' })).toHaveFocus()
+  })
+})
+
+describe('register validation', () => {
+  async function fill(user: ReturnType<typeof renderApp>['user'], values: { email?: string; phone?: string; password?: string }) {
+    await user.type(await screen.findByLabelText('Nombre y apellidos'), 'Ana Pérez')
+    if (values.email) await user.type(screen.getByLabelText('Correo'), values.email)
+    if (values.phone) await user.type(screen.getByLabelText('Teléfono'), values.phone)
+    await user.type(screen.getByLabelText('Contraseña'), values.password ?? 'secreta123')
+    await user.click(screen.getByRole('button', { name: 'Crear cuenta' }))
+  }
+
+  it('shows the password rule as help text and the right autocomplete values', async () => {
+    renderApp('/registro')
+    expect(await screen.findByLabelText('Contraseña')).toHaveAccessibleDescription('Entre 8 y 128 caracteres.')
+    expect(screen.getByLabelText('Correo')).toHaveAttribute('autocomplete', 'email')
+    expect(screen.getByLabelText('Teléfono')).toHaveAttribute('autocomplete', 'tel')
+  })
+
+  it('rejects an invalid email', async () => {
+    const { user } = renderApp('/registro')
+    await fill(user, { email: 'ana@', phone: '612345678' })
+    expect(await screen.findByText('Escribe un correo válido, como nombre@dominio.es.')).toBeInTheDocument()
+  })
+
+  it.each(['512345678', '61234567', '6123456789', 'abc123456', '+34 512 345 678', '+44 612 345 678'])(
+    'rejects the phone %s',
+    async (phone) => {
+      const { user } = renderApp('/registro')
+      await fill(user, { email: 'ana@example.com', phone })
+      expect(await screen.findByText(/Escribe un teléfono español de 9 cifras/)).toBeInTheDocument()
+    },
+  )
+
+  it('rejects a short password', async () => {
+    const { user } = renderApp('/registro')
+    await fill(user, { email: 'ana@example.com', phone: '612345678', password: 'corta' })
+    expect(await screen.findByText('Escribe al menos 8 caracteres.')).toBeInTheDocument()
+  })
+
+  it.each(['612345678', '712 345 678', '+34 912 345 678', '+34612345678'])('sends the form with the phone %s', async (phone) => {
+    let body: unknown
+    server.use(
+      http.post(url('/auth/register'), async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json({}, { status: 201 })
+      }),
+    )
+    const { user } = renderApp('/registro')
+    await fill(user, { email: 'ana@example.com', phone })
+    await waitFor(() => expect(body).toMatchObject({ email: 'ana@example.com', phone, full_name: 'Ana Pérez' }))
+    expect(screen.queryByText(/Escribe un teléfono español/)).not.toBeInTheDocument()
+  })
+})
+
+describe('login validation', () => {
+  it('rejects an invalid email and does not submit', async () => {
+    const { user } = renderApp('/entrar')
+    await user.type(await screen.findByLabelText('Correo'), 'sin-arroba')
+    await user.type(screen.getByLabelText('Contraseña'), 'x')
+    await user.click(screen.getByRole('button', { name: 'Entrar' }))
+    expect(await screen.findByText('Escribe un correo válido, como nombre@dominio.es.')).toBeInTheDocument()
   })
 })
