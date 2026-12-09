@@ -6,7 +6,7 @@ import { ServerNotice } from './ServerNotice'
 import { Skeleton } from './states'
 
 const TITLES: Record<string, string> = {
-  '/': 'corte y barba con cita online en Madrid',
+  '/': 'corte y barba con cita online en León',
   '/entrar': 'entrar',
   '/registro': 'crear cuenta',
   '/reservar': 'reservar cita',

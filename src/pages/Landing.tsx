@@ -72,7 +72,7 @@ export default function Landing() {
           <div className="wrap">
             <div className="hero-text">
               <div className="hero__text">
-                <h1 id="hero-h">Barbería en Chamberí, Madrid</h1>
+                <h1 id="hero-h">Barbería en León</h1>
                 <p className="hero__lead">Corte y barba con cita online, de lunes a viernes de 10:00 a 20:00.</p>
                 <div className="btn-row">
                   <Link className="btn btn--primary" to="/reservar" data-book="">
@@ -96,8 +96,6 @@ export default function Landing() {
                 <div className="visit__cols">
                   <div className="visit__col stack">
                     <address className="visit__address">
-                      {shop.district}
-                      <br />
                       {shop.city}
                     </address>
                     <a className="link" href={shop.mapUrl} target="_blank" rel="noreferrer">
@@ -179,7 +177,7 @@ export default function Landing() {
             <div className="grid">
               <div className="span-6 stack">
                 <address className="footer__address">
-                  {shop.district}, {shop.city}
+                  {shop.city}
                 </address>
               </div>
               <div className="span-6 stack">

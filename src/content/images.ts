@@ -21,11 +21,11 @@ type Images = Record<
 >
 
 export const images: Images = {
-  hero: { id: 'hero', description: 'Sillón de barbero', ratio: 'apaisada', tone: 'obsidiana' },
-  visit: { id: 'visit', description: 'El local visto desde la puerta', ratio: 'apaisada', tone: 'cuarzo' },
-  servicesHands: { id: 'services-hands', description: 'Manos y herramientas', ratio: 'apaisada', tone: 'obsidiana' },
-  servicesTowels: { id: 'services-towels', description: 'Toallas y brocha sobre cuarzo', ratio: 'apaisada', tone: 'cuarzo' },
-  galleryTall: { id: 'gallery-tall', description: 'Pareja blanco y negro', ratio: 'vertical', tone: 'cuarzo' },
-  gallerySquare: { id: 'gallery-square', description: 'Corte a tijera', ratio: 'cuadrada', tone: 'obsidiana' },
-  galleryWide: { id: 'gallery-wide', description: 'Detalle del mostrador', ratio: 'apaisada', tone: 'cuarzo' },
+  hero: { id: 'hero', description: 'Sillón de barbero negro en un local blanco y luminoso', ratio: 'apaisada', tone: 'obsidiana', src: '/fotos/hero.webp' },
+  visit: { id: 'visit', description: 'El local visto desde la puerta', ratio: 'apaisada', tone: 'cuarzo', src: '/fotos/visit.webp' },
+  servicesHands: { id: 'services-hands', description: 'Manos de barbero con peine y tijeras', ratio: 'apaisada', tone: 'obsidiana', src: '/fotos/services-hands.webp' },
+  servicesTowels: { id: 'services-towels', description: 'Toallas y brocha sobre cuarzo', ratio: 'apaisada', tone: 'cuarzo', src: '/fotos/services-towels.webp' },
+  galleryTall: { id: 'gallery-tall', description: 'Barbero cortando el pelo a un cliente', ratio: 'vertical', tone: 'cuarzo', src: '/fotos/gallery-tall.webp' },
+  gallerySquare: { id: 'gallery-square', description: 'Corte a tijera', ratio: 'cuadrada', tone: 'obsidiana', src: '/fotos/gallery-square.webp' },
+  galleryWide: { id: 'gallery-wide', description: 'Detalle del mostrador con navaja y peine', ratio: 'apaisada', tone: 'cuarzo', src: '/fotos/gallery-wide.webp' },
 }
