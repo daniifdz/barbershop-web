@@ -5,6 +5,41 @@ import { ApiError } from './errors'
 
 const MAX_RETRIES = 2
 
+/**
+ * The first requests may reach a sleeping server (Render's free plan wakes in about 50 s). Each attempt
+ * gets 10 s and there are 6 of them, 5 s apart: 6 x 10 + 5 x 5 = 85 s at most before giving up.
+ */
+export const ATTEMPT_TIMEOUT_MS = 10_000
+export const BOOT_RETRY_DELAY_MS = 5_000
+const BOOT_RETRIES = 5
+
+/** A signal that aborts when `signal` does, or after `ms`. */
+function withTimeout(signal: AbortSignal, ms = ATTEMPT_TIMEOUT_MS) {
+  const controller = new AbortController()
+  const abort = () => controller.abort()
+  const timer = setTimeout(abort, ms)
+  if (signal.aborted) abort()
+  else signal.addEventListener('abort', abort, { once: true })
+  return {
+    signal: controller.signal,
+    done() {
+      clearTimeout(timer)
+      signal.removeEventListener('abort', abort)
+    },
+  }
+}
+
+async function bounded<T>(signal: AbortSignal, call: (signal: AbortSignal) => Promise<T>) {
+  const attempt = withTimeout(signal)
+  try {
+    return await call(attempt.signal)
+  } finally {
+    attempt.done()
+  }
+}
+
+const retryable = (error: unknown) => error instanceof ApiError && (error.status === 0 || error.status >= 500)
+
 export function createQueryClient(overrides: { retry?: false } = {}) {
   const client = new QueryClient({
     defaultOptions: {
@@ -13,11 +48,21 @@ export function createQueryClient(overrides: { retry?: false } = {}) {
         // Retry only what can heal by itself: no answer, or a server error.
         retry:
           overrides.retry ??
-          ((count, error) => count < MAX_RETRIES && error instanceof ApiError && (error.status === 0 || error.status >= 500)),
+          ((count, error) => count < MAX_RETRIES && retryable(error)),
       },
       mutations: { retry: false },
     },
   })
+
+  // What the start-up notice is decided from: patient with a cold server, never with a 4xx.
+  if (overrides.retry === undefined) {
+    for (const queryKey of [servicesQuery.queryKey, barbersQuery.queryKey]) {
+      client.setQueryDefaults(queryKey, {
+        retry: (count, error) => count < BOOT_RETRIES && retryable(error),
+        retryDelay: BOOT_RETRY_DELAY_MS,
+      })
+    }
+  }
 
   // Nothing fetched for one session may survive it: expiry, logout, or another account in another tab.
   let token = session.token()
@@ -32,12 +77,12 @@ export function createQueryClient(overrides: { retry?: false } = {}) {
 
 export const servicesQuery = queryOptions({
   queryKey: ['services'],
-  queryFn: ({ signal }) => unwrap(api.GET('/services', { signal })),
+  queryFn: ({ signal }) => bounded(signal, (signal) => unwrap(api.GET('/services', { signal }))),
 })
 
 export const barbersQuery = queryOptions({
   queryKey: ['barbers'],
-  queryFn: ({ signal }) => unwrap(api.GET('/barbers', { signal })),
+  queryFn: ({ signal }) => bounded(signal, (signal) => unwrap(api.GET('/barbers', { signal }))),
 })
 
 export const availabilityKey = ['availability'] as const
