@@ -3,13 +3,21 @@ export class ApiError extends Error {
   readonly status: number
   readonly detail: unknown
   readonly requestId: string | null
+  /** The raw Retry-After header, if the response had one. */
+  readonly retryAfter: string | null
 
-  constructor(status: number, detail: unknown, requestId: string | null, options?: ErrorOptions) {
+  constructor(
+    status: number,
+    detail: unknown,
+    requestId: string | null,
+    options?: ErrorOptions & { retryAfter?: string | null },
+  ) {
     super(`API error ${status}`, options)
     this.name = 'ApiError'
     this.status = status
     this.detail = detail
     this.requestId = requestId
+    this.retryAfter = options?.retryAfter ?? null
   }
 }
 
@@ -27,7 +35,8 @@ interface ValidationItem {
 }
 
 const GENERIC = 'Algo ha fallado por nuestra parte. Inténtalo de nuevo en unos minutos.'
-const TOO_MANY = 'Has hecho demasiados intentos seguidos. Espera un momento y vuelve a probar.'
+// Longer waits are shown as this, so an absurd header never reaches the screen.
+const MAX_WAIT_SECONDS = 3600
 const REJECTED = 'No hemos podido completar la petición. Revisa los datos e inténtalo de nuevo.'
 
 // A 4xx is about the request, so none of these blames the server.
@@ -36,7 +45,6 @@ const BY_STATUS: Record<number, string> = {
   404: 'No hemos encontrado lo que buscabas.',
   409: 'Los datos han cambiado mientras tanto. Actualiza la página e inténtalo de nuevo.',
   422: 'Revisa los datos e inténtalo de nuevo.',
-  429: TOO_MANY,
 }
 
 // Known English messages from the API. Anything else gets a neutral Spanish message.
@@ -60,6 +68,19 @@ function fieldMessage(field: string, item: ValidationItem): string {
   return 'Revisa este campo.'
 }
 
+/** Only a whole number of seconds is trusted; anything else gets the generic wait. */
+function tooManyMessage(retryAfter: string | null): string {
+  const seconds = /^\d+$/.test(retryAfter ?? '') ? Math.min(Number(retryAfter), MAX_WAIT_SECONDS) : 0
+  let wait = 'un minuto'
+  if (seconds === 1) wait = '1 segundo'
+  else if (seconds > 1 && seconds <= 60) wait = `unos ${seconds} segundos`
+  else if (seconds > 60) {
+    const minutes = Math.ceil(seconds / 60)
+    wait = minutes < 60 ? `unos ${minutes} minutos` : 'una hora'
+  }
+  return `Demasiados intentos, espera ${wait} e inténtalo de nuevo.`
+}
+
 function translate(detail: unknown): string | undefined {
   if (typeof detail !== 'string') return undefined
   return DETAILS.find(([pattern]) => pattern.test(detail))?.[1]
@@ -77,6 +98,7 @@ export function normalizeError(error: unknown, rejected?: string): NormalizedErr
     return { message: 'No hemos podido conectar con el servidor. Comprueba tu conexión e inténtalo otra vez.', fields: {} }
   }
   if (status >= 500) return { message: GENERIC, fields: {}, requestId: requestId ?? undefined }
+  if (status === 429) return { message: tooManyMessage(error.retryAfter), fields: {} }
 
   if (status === 422 && Array.isArray(detail)) {
     const fields: Record<string, string> = {}
@@ -91,6 +113,6 @@ export function normalizeError(error: unknown, rejected?: string): NormalizedErr
   const known = translate(detail)
   const fields: Record<string, string> = {}
   if (known === 'Ya existe una cuenta con ese correo.') fields.email = known
-  const neutral = status === 429 ? TOO_MANY : (rejected ?? BY_STATUS[status] ?? REJECTED)
+  const neutral = rejected ?? BY_STATUS[status] ?? REJECTED
   return { message: known ?? neutral, fields }
 }
