@@ -177,7 +177,7 @@ describe('chosen time that stops being available', () => {
     renderApp(`/reservar?servicio=1&dia=2026-12-09&hueco=${encodeURIComponent(NINE)}`, { signedIn: true })
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Ese hueco se acaba de ocupar')
-    expect(screen.getByTestId('location')).not.toHaveTextContent('hueco')
+    await waitFor(() => expect(screen.getByTestId('location')).not.toHaveTextContent('hueco'))
   })
 
   it('does not warn about the time you have just booked yourself', async () => {
