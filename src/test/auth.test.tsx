@@ -116,3 +116,37 @@ describe('protected routes', () => {
     await waitFor(() => expect(location()).toHaveTextContent('/reservar?servicio=2'))
   })
 })
+
+describe('too many attempts', () => {
+  const tooMany = () => HttpResponse.json({ detail: 'too many requests' }, { status: 429, headers: { 'Retry-After': '30' } })
+  const MESSAGE = 'Demasiados intentos, espera unos 30 segundos e inténtalo de nuevo.'
+
+  it('is explained on the login form, without retrying', async () => {
+    let calls = 0
+    server.use(http.post(url('/auth/login'), () => (calls++, tooMany())))
+    const { user } = renderApp('/entrar', { patient: true })
+    await fillLogin(user, 'secreta123')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(MESSAGE)
+    expect(location()).toHaveTextContent('/entrar')
+    expect(calls).toBe(1)
+  })
+
+  it('is explained on the register form, without retrying or signing in', async () => {
+    const calls: string[] = []
+    server.use(
+      http.post(url('/auth/register'), () => (calls.push('register'), tooMany())),
+      http.post(url('/auth/login'), () => (calls.push('login'), tooMany())),
+    )
+    const { user } = renderApp('/registro', { patient: true })
+    await user.type(await screen.findByLabelText('Nombre y apellidos'), 'Ana Prueba')
+    await user.type(screen.getByLabelText('Correo'), 'ana@example.com')
+    await user.type(screen.getByLabelText('Teléfono'), '600000000')
+    await user.type(screen.getByLabelText('Contraseña'), 'secreta123')
+    await user.click(screen.getByRole('button', { name: 'Crear cuenta' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(MESSAGE)
+    expect(location()).toHaveTextContent('/registro')
+    expect(calls).toEqual(['register'])
+  })
+})

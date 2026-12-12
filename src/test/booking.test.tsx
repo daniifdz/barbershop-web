@@ -130,7 +130,7 @@ describe('booking rejected by the API', () => {
     [422, { detail: [{ type: 'value_error', loc: ['body', 'starts_at'], msg: 'bad' }] }, 'No hemos podido reservar esa cita.'],
     [422, { detail: 'cannot book in the past' }, 'Esa hora ya ha pasado. Elige otra.'],
     [404, { detail: 'barber not found' }, 'Ese servicio o barbero ya no está disponible.'],
-    [429, { detail: 'rate limited' }, 'Has hecho demasiados intentos seguidos.'],
+    [429, { detail: 'rate limited' }, 'Demasiados intentos, espera un minuto'],
   ])('explains a %i without blaming the server', async (status, body, message) => {
     server.use(
       availability(() => [NINE]),

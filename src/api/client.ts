@@ -51,7 +51,9 @@ export async function unwrap<T>(call: Promise<{ data?: T; error?: unknown; respo
   const { data, error, response } = result
   if (!response.ok || data === undefined) {
     const detail = (error as { detail?: unknown } | undefined)?.detail
-    throw new ApiError(response.status, detail, response.headers.get('X-Request-ID'))
+    throw new ApiError(response.status, detail, response.headers.get('X-Request-ID'), {
+      retryAfter: response.headers.get('Retry-After'),
+    })
   }
   return data
 }
