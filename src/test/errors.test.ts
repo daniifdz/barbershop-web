@@ -55,3 +55,32 @@ describe('normalizeError on 4xx', () => {
     expect(normalizeError(apiError(status, 'whatever')).message).not.toContain('por nuestra parte')
   })
 })
+
+describe('normalizeError on 429', () => {
+  const GENERIC_WAIT = 'Demasiados intentos, espera un minuto e inténtalo de nuevo.'
+  const limited = (retryAfter: string | null) =>
+    normalizeError(new ApiError(429, 'too many requests', null, { retryAfter })).message
+
+  it.each([
+    ['1', 'Demasiados intentos, espera 1 segundo e inténtalo de nuevo.'],
+    ['30', 'Demasiados intentos, espera unos 30 segundos e inténtalo de nuevo.'],
+    ['60', 'Demasiados intentos, espera unos 60 segundos e inténtalo de nuevo.'],
+    ['61', 'Demasiados intentos, espera unos 2 minutos e inténtalo de nuevo.'],
+    ['900', 'Demasiados intentos, espera unos 15 minutos e inténtalo de nuevo.'],
+    ['3541', 'Demasiados intentos, espera una hora e inténtalo de nuevo.'],
+    ['999999999999999999999', 'Demasiados intentos, espera una hora e inténtalo de nuevo.'],
+  ])('says how long to wait for Retry-After %s', (retryAfter, message) => {
+    expect(limited(retryAfter)).toBe(message)
+  })
+
+  it.each([null, '', 'abc', '30s', '1.5', '-5', '0', '1e3', 'Wed, 21 Oct 2026 07:28:00 GMT'])(
+    'asks to wait a minute for Retry-After %j',
+    (retryAfter) => {
+      expect(limited(retryAfter)).toBe(GENERIC_WAIT)
+    },
+  )
+
+  it('marks no field', () => {
+    expect(normalizeError(apiError(429, 'too many requests')).fields).toEqual({})
+  })
+})
