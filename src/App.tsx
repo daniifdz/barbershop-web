@@ -1,6 +1,7 @@
 import { lazy } from 'react'
 import { Route, Routes } from 'react-router'
 import { RequireAuth } from './auth/RequireAuth'
+import { DemoFooter } from './components/DemoNotice'
 import { Layout } from './components/Layout'
 import Landing from './pages/Landing'
 import NotFound from './pages/NotFound'
@@ -17,11 +18,13 @@ export function App() {
         <Route index element={<Landing />} />
         <Route path="entrar" element={<Login />} />
         <Route path="registro" element={<Register />} />
-        <Route element={<RequireAuth />}>
-          <Route path="reservar" element={<Booking />} />
-          <Route path="mis-citas" element={<Appointments />} />
+        <Route element={<DemoFooter />}>
+          <Route element={<RequireAuth />}>
+            <Route path="reservar" element={<Booking />} />
+            <Route path="mis-citas" element={<Appointments />} />
+          </Route>
+          <Route path="*" element={<NotFound />} />
         </Route>
-        <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
   )

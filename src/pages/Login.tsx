@@ -7,6 +7,7 @@ import { destination } from '../auth/destination'
 import type { LoginState } from '../auth/RequireAuth'
 import { loginSchema } from '../auth/schemas'
 import { useAuth } from '../auth/useAuth'
+import { DemoNotice } from '../components/DemoNotice'
 import { Field } from '../components/Field'
 import { PasswordField } from '../components/PasswordField'
 import { ErrorNotice } from '../components/states'
@@ -43,6 +44,7 @@ export default function Login() {
         <div>
           <h1 className="page__title">Entra en tu cuenta</h1>
           <p>Para reservar y ver tus citas.</p>
+          <DemoNotice />
         </div>
         <form className="panel-card form-stack" onSubmit={submit} noValidate>
           {(state as LoginState | null)?.expired && (
