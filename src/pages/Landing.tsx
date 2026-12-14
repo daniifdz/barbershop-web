@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { normalizeError } from '../api/errors'
 import { servicesQuery } from '../api/queries'
 import { ActionBar } from '../components/ActionBar'
+import { DemoNotice } from '../components/DemoNotice'
 import { Picture } from '../components/Picture'
 import { ErrorState, Skeleton } from '../components/states'
 import { BOOKING_MONTHS_AHEAD, SHOP_NAME } from '../config'
@@ -191,6 +192,7 @@ export default function Landing() {
               </span>
               <Link to="/mis-citas">Mis citas</Link>
             </div>
+            <DemoNotice line />
           </div>
         </div>
       </footer>

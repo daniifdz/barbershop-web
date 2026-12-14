@@ -7,6 +7,7 @@ import { ApiError, normalizeError, type NormalizedError } from '../api/errors'
 import { destination } from '../auth/destination'
 import { PASSWORD_MAX, PASSWORD_MIN, registerSchema } from '../auth/schemas'
 import { useAuth } from '../auth/useAuth'
+import { DemoNotice } from '../components/DemoNotice'
 import { Field } from '../components/Field'
 import { PasswordField } from '../components/PasswordField'
 import { ErrorNotice } from '../components/states'
@@ -57,6 +58,7 @@ export default function Register() {
         <div>
           <h1 className="page__title">Crea tu cuenta</h1>
           <p>La necesitas para reservar, ver tus citas y cancelarlas.</p>
+          <DemoNotice />
         </div>
         <form className="panel-card form-stack" onSubmit={submit} noValidate>
           <Field label="Nombre y apellidos" autoComplete="name" error={errors.full_name?.message} {...register('full_name')} />
