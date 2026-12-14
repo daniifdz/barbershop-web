@@ -7,7 +7,7 @@ const DEFAULT_API = 'https://barbershop-booking-api-3ogu.onrender.com'
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const shopName = env.VITE_SHOP_NAME || 'Barbería'
-  // The API has no CORS yet, so local runs go through this proxy.
+  // The API rejects local origins, so local runs go through this proxy.
   const proxy = {
     '/api': {
       target: env.API_PROXY_TARGET || DEFAULT_API,

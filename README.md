@@ -65,7 +65,7 @@ Copy `.env.example` to `.env`. Everything prefixed with `VITE_` is embedded in t
   `src` (for example `/fotos/hero.webp`) and update its `description`, which is the alt text. Entries
   without `src` draw a placeholder.
 - **Location, contact and opening hours.** `src/content/shop.ts` holds example values. The headline and
-  lead in `src/pages/Landing.tsx` also name the district and the hours.
+  lead in `src/pages/Landing.tsx` also name the city and the hours.
 
 ## Technical decisions
 
