@@ -1,5 +1,7 @@
 # barbershop-web
 
+> **Demo project.** It runs on test data and is not a real booking service. Do not enter real personal data.
+
 Web front end for a barbershop: a landing page and online booking. Customers create an account, choose a
 service, a barber, a day and a time, and can see and cancel their appointments. The interface is in
 Spanish and the product targets Spain only.
@@ -33,8 +35,9 @@ npm run dev        # http://localhost:5173
 
 GitHub Actions runs lint, tests and build on every pull request and on every push to `main`.
 
-In `dev` and `preview` the app calls `/api`, which Vite proxies to the deployed API because the API does not
-send CORS headers yet.
+In `dev` and `preview` the app calls `/api`, which Vite proxies to the deployed API. The API sends CORS
+headers, but it rejects local origins such as `http://localhost:5173`, so the browser cannot call it
+directly from a local run.
 
 > The proxy points at **production**: accounts and bookings made while developing are real. To use another
 > API, start Vite with `API_PROXY_TARGET=http://localhost:8000`.
