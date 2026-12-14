@@ -23,6 +23,16 @@ describe('normalizeError', () => {
     })
   })
 
+  it('maps a rejected phone to a phone message that never repeats the value', () => {
+    const phone = (item: object) =>
+      normalizeError(apiError(422, [{ loc: ['body', 'phone'], input: '+34 612 345 678', ...item }])).fields.phone
+    expect(phone({ type: 'value_error', msg: 'invalid phone number' })).toBe('Introduce un teléfono válido.')
+    expect(phone({ type: 'value_error', msg: 'Value error, invalid phone number' })).toBe('Introduce un teléfono válido.')
+    expect(phone({ type: 'string_too_long', msg: 'String should have at most 20 characters', ctx: { max_length: 20 } })).toBe(
+      'Usa como máximo 20 caracteres.',
+    )
+  })
+
   it('handles a 422 array with no field', () => {
     expect(normalizeError(apiError(422, [{ type: 'json_invalid', loc: ['body'], msg: 'x' }]))).toEqual({
       message: 'Revisa los datos e inténtalo de nuevo.',

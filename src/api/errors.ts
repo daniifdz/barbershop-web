@@ -65,6 +65,7 @@ function fieldMessage(field: string, item: ValidationItem): string {
   }
   if (type === 'string_too_long') return `Usa como máximo ${ctx?.max_length ?? 100} caracteres.`
   if (field === 'email' || /email/i.test(msg)) return 'Escribe un correo válido, como nombre@dominio.es.'
+  if (field === 'phone') return 'Introduce un teléfono válido.'
   return 'Revisa este campo.'
 }
 
