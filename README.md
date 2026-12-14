@@ -31,6 +31,8 @@ npm run dev        # http://localhost:5173
 | `npm run preview` | Serves the build on http://localhost:4173 |
 | `npm run api:types` | Regenerates `src/api/schema.d.ts` from the API's OpenAPI schema |
 
+GitHub Actions runs lint, tests and build on every pull request and on every push to `main`.
+
 In `dev` and `preview` the app calls `/api`, which Vite proxies to the deployed API because the API does not
 send CORS headers yet.
 
