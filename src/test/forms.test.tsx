@@ -72,18 +72,43 @@ describe('register validation', () => {
     expect(await screen.findByText('Escribe al menos 8 caracteres.')).toBeInTheDocument()
   })
 
-  it.each(['612345678', '712 345 678', '+34 912 345 678', '+34612345678'])('sends the form with the phone %s', async (phone) => {
-    let body: unknown
+  it.each([
+    ['612345678', '612345678'],
+    ['712 345 678', '712345678'],
+    ['612  345 678', '612345678'],
+    ['612\u00a0345\u00a0678', '612345678'],
+    ['+34 912 345 678', '+34912345678'],
+    ['+34612345678', '+34612345678'],
+  ])('sends the form with the phone %j as %s', async (phone, sent) => {
+    let body: { phone?: unknown } | undefined
     server.use(
       http.post(url('/auth/register'), async ({ request }) => {
-        body = await request.json()
+        body = (await request.json()) as { phone?: unknown }
         return HttpResponse.json({}, { status: 201 })
       }),
     )
     const { user } = renderApp('/registro')
     await fill(user, { email: 'ana@example.com', phone })
-    await waitFor(() => expect(body).toMatchObject({ email: 'ana@example.com', phone, full_name: 'Ana Pérez' }))
+    await waitFor(() => expect(body).toMatchObject({ email: 'ana@example.com', phone: sent, full_name: 'Ana Pérez' }))
+    expect(body?.phone).not.toMatch(/\s/)
     expect(screen.queryByText(/Escribe un teléfono español/)).not.toBeInTheDocument()
+  })
+
+  it('shows the API rejection of the phone on the phone field', async () => {
+    server.use(
+      http.post(url('/auth/register'), () =>
+        HttpResponse.json(
+          { detail: [{ type: 'value_error', loc: ['body', 'phone'], msg: 'invalid phone number', input: '612345678' }] },
+          { status: 422 },
+        ),
+      ),
+    )
+    const { user } = renderApp('/registro')
+    await fill(user, { email: 'ana@example.com', phone: '612 345 678' })
+    const field = screen.getByLabelText('Teléfono')
+    await waitFor(() => expect(field).toHaveAccessibleDescription('Introduce un teléfono válido.'))
+    expect(field).toHaveFocus()
+    expect(screen.queryByText(/612345678/)).not.toBeInTheDocument()
   })
 })
 
