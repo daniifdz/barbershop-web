@@ -9,12 +9,14 @@ const email = z
 // Spanish number: 9 digits starting with 6, 7, 8 or 9; spaces and a +34 prefix are allowed.
 const SPANISH_PHONE = /^(?:\+34)?[6-9]\d{8}$/
 
+// Sent without any whitespace: the API rejects doubled spaces, tabs and non-breaking spaces.
 const phone = z
   .string()
   .trim()
   .min(1, 'Escribe tu teléfono.')
   .max(20, 'Usa como máximo 20 caracteres.')
-  .refine((value) => SPANISH_PHONE.test(value.replace(/\s/g, '')), {
+  .transform((value) => value.replace(/\s/g, ''))
+  .refine((value) => SPANISH_PHONE.test(value), {
     message: 'Escribe un teléfono español de 9 cifras que empiece por 6, 7, 8 o 9, como 612 345 678.',
   })
 
