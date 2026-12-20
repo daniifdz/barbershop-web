@@ -36,11 +36,15 @@ describe.each([
 })
 
 describe('register validation', () => {
-  async function fill(user: ReturnType<typeof renderApp>['user'], values: { email?: string; phone?: string; password?: string }) {
+  async function fill(
+    user: ReturnType<typeof renderApp>['user'],
+    values: { email?: string; phone?: string; password?: string; privacy?: boolean },
+  ) {
     await user.type(await screen.findByLabelText('Nombre y apellidos'), 'Ana Pérez')
     if (values.email) await user.type(screen.getByLabelText('Correo'), values.email)
     if (values.phone) await user.type(screen.getByLabelText('Teléfono'), values.phone)
     await user.type(screen.getByLabelText('Contraseña'), values.password ?? 'secreta123')
+    if (values.privacy ?? true) await user.click(screen.getByRole('checkbox', { name: 'He leído el aviso de privacidad' }))
     await user.click(screen.getByRole('button', { name: 'Crear cuenta' }))
   }
 
@@ -92,6 +96,40 @@ describe('register validation', () => {
     await waitFor(() => expect(body).toMatchObject({ email: 'ana@example.com', phone: sent, full_name: 'Ana Pérez' }))
     expect(body?.phone).not.toMatch(/\s/)
     expect(screen.queryByText(/Escribe un teléfono español/)).not.toBeInTheDocument()
+  })
+
+  it('links the privacy notice from the checkbox', async () => {
+    renderApp('/registro')
+    const box = await screen.findByRole('checkbox', { name: 'He leído el aviso de privacidad' })
+    expect(box).not.toBeChecked()
+    expect(screen.getByRole('link', { name: /aviso de privacidad/ })).toHaveAttribute('href', '/privacidad')
+  })
+
+  it('does not send the form until the privacy notice is acknowledged', async () => {
+    let calls = 0
+    server.use(http.post(url('/auth/register'), () => (calls++, HttpResponse.json({}, { status: 201 }))))
+    const { user } = renderApp('/registro')
+    await fill(user, { email: 'ana@example.com', phone: '612345678', privacy: false })
+
+    const box = screen.getByRole('checkbox', { name: 'He leído el aviso de privacidad' })
+    await waitFor(() => expect(box).toHaveAccessibleDescription('Marca la casilla para confirmar que has leído el aviso de privacidad.'))
+    expect(box).toHaveAttribute('aria-invalid', 'true')
+    expect(calls).toBe(0)
+  })
+
+  it('sends exactly the same body as before once the box is ticked', async () => {
+    let body: Record<string, unknown> | undefined
+    server.use(
+      http.post(url('/auth/register'), async ({ request }) => {
+        body = (await request.json()) as Record<string, unknown>
+        return HttpResponse.json({}, { status: 201 })
+      }),
+    )
+    const { user } = renderApp('/registro')
+    await fill(user, { email: 'ana@example.com', phone: '612345678' })
+
+    await waitFor(() => expect(body).toBeDefined())
+    expect(body).toEqual({ full_name: 'Ana Pérez', email: 'ana@example.com', phone: '612345678', password: 'secreta123' })
   })
 
   it('shows the API rejection of the phone on the phone field', async () => {
