@@ -1,6 +1,5 @@
 import { screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
-import { shop } from '../content/shop'
+import { describe, expect, it } from 'vitest'
 import { renderApp } from './render'
 
 const SECTIONS = [
@@ -16,18 +15,12 @@ const SECTIONS = [
 ]
 
 describe('privacy notice', () => {
-  const email = shop.email
-  afterEach(() => {
-    shop.email = email
-  })
-
-  it('shows every section, the business name and the contact email', async () => {
+  it('shows every section and the business name', async () => {
     renderApp('/privacidad')
     await screen.findByRole('heading', { level: 1, name: 'Aviso de privacidad' })
     const main = screen.getByRole('main')
     expect(within(main).getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual(SECTIONS)
-    expect(main).toHaveTextContent('Barbería. Contacto:')
-    expect(within(main).getAllByRole('link', { name: shop.email })[0]).toHaveAttribute('href', `mailto:${shop.email}`)
+    expect(main).toHaveTextContent('Barbería.')
     expect(main).toHaveTextContent('Agencia Española de Protección de Datos')
     expect(document.body).not.toHaveTextContent(/undefined|null/)
     expect(document.title).toBe('Barbería: aviso de privacidad')
@@ -37,16 +30,6 @@ describe('privacy notice', () => {
     renderApp('/privacidad')
     const section = (await screen.findByRole('heading', { name: 'Tu sesión' })).parentElement!
     expect(section).toHaveTextContent('localStorage')
-  })
-
-  it('hides the contact email when there is none', async () => {
-    shop.email = ''
-    renderApp('/privacidad')
-    await screen.findByRole('heading', { level: 1, name: 'Aviso de privacidad' })
-    const main = screen.getByRole('main')
-    expect(main).not.toHaveTextContent('Contacto:')
-    expect(within(main).queryByRole('link', { name: /@/ })).not.toBeInTheDocument()
-    expect(document.body).not.toHaveTextContent(/undefined|null|mailto/)
   })
 
   it.each([
