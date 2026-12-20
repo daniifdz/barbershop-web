@@ -1,7 +1,7 @@
 /** Token storage. The API issues a 30 minute JWT with no refresh and no logout. */
 const KEY = 'barbershop.token'
 
-export type EndReason = 'expired' | 'logout' | null
+export type EndReason = 'expired' | 'logout' | 'deleted' | null
 
 let endReason: EndReason = null
 // Storage can be blocked or full (privacy modes, quota). The session then lives in memory.

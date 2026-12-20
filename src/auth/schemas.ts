@@ -40,3 +40,7 @@ export const registerSchema = z.object({
   // Only for the form: the API's UserCreate rejects extra fields, so it is never sent.
   privacy: z.boolean().refine((value) => value, 'Marca la casilla para confirmar que has leído el aviso de privacidad.'),
 })
+
+export const deleteAccountSchema = z.object({
+  password: z.string().min(1, 'Escribe tu contraseña.'),
+})

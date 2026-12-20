@@ -58,6 +58,9 @@ export function Header() {
               <NavLink className="nav__link" to="/mis-citas" onClick={close}>
                 Mis citas
               </NavLink>
+              <NavLink className="nav__link" to="/cuenta" onClick={close}>
+                Mi cuenta
+              </NavLink>
               <button type="button" className="nav__link nav__logout" onClick={logout}>
                 Salir
               </button>

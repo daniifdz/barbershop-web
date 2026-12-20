@@ -412,6 +412,14 @@ footer.closing > .wrap {
   accent-color: var(--p-ink);
 }
 
+/* ---------- account ---------- */
+.account-delete {
+  margin-top: var(--s-7);
+}
+.account-delete h2 {
+  font-size: var(--t-h3);
+}
+
 /* ---------- privacy notice ---------- */
 .prose section + section {
   margin-top: var(--s-6);
@@ -461,6 +469,11 @@ footer.closing > .wrap {
   color: var(--p-bg);
   border: 1px solid var(--obsidian-vein);
   pointer-events: auto;
+}
+/* The same toast at the top, below the navigation bar. */
+.flash-notice {
+  top: calc(var(--nav) + var(--s-4));
+  bottom: auto;
 }
 .server-notice__dot {
   flex: none;
