@@ -95,6 +95,13 @@ the user to the login page, which returns them to where they were. The booking c
 it survives that trip and a reload. Login and register requests never carry the token. When a session ends
 the query cache is emptied, and if `localStorage` is blocked or full the token is kept in memory.
 
+**Privacy and account deletion.** `/privacidad` is the privacy notice. It takes the business name from
+`VITE_SHOP_NAME` and the contact email from `src/content/shop.ts`, and hides the email when that is empty.
+Its "Tu sesión" section describes what `src/auth/session.ts` does, so keep them in step. Sign-up requires
+ticking "He leído el aviso de privacidad"; the box is never sent to the API. Signed-in users can delete
+their account from `/cuenta` after confirming with their password (`POST /auth/me/delete`): a wrong password
+is shown on the field without ending the session.
+
 **Money and joins.** Prices arrive as strings and are formatted with `Intl` without float arithmetic.
 `/appointments/me` carries only ids, so names and prices are joined on the client; the price shown is the
 service's current one.
