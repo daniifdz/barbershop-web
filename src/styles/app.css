@@ -387,6 +387,53 @@ footer.closing > .wrap {
   padding: var(--s-5) 0;
   border-top: 1px solid var(--line);
 }
+.page-foot__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-5);
+}
+.page-foot__row a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------- checkbox ---------- */
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+}
+.check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: var(--p-ink);
+}
+
+/* ---------- privacy notice ---------- */
+.prose section + section {
+  margin-top: var(--s-6);
+}
+.prose h2 {
+  margin-bottom: var(--s-2);
+  font-size: var(--t-h3);
+}
+.prose p + p,
+.prose p + ul,
+.prose ul + p {
+  margin-top: var(--s-3);
+}
+.prose ul {
+  padding-left: 1.25em;
+  list-style: disc;
+}
+.prose a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
 
 /* Always whole inside the viewport: both edges are set (never a width plus one edge), they clear a
    notch (the page uses viewport-fit=cover), and a long text wraps instead of pushing out. */

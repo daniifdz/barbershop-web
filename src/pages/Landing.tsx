@@ -191,6 +191,7 @@ export default function Landing() {
                 © {new Date().getFullYear()} {SHOP_NAME}
               </span>
               <Link to="/mis-citas">Mis citas</Link>
+              <Link to="/privacidad">Privacidad</Link>
             </div>
             <DemoNotice line />
           </div>

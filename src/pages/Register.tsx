@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { api, unwrap } from '../api/client'
@@ -20,19 +20,21 @@ export default function Register() {
   const { state } = useLocation()
   const navigate = useNavigate()
   const [failure, setFailure] = useState<NormalizedError>()
+  const privacyId = useId()
   const {
     register,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm({ resolver: zodResolver(registerSchema), defaultValues: { full_name: '', email: '', phone: '', password: '' } })
+  } = useForm({ resolver: zodResolver(registerSchema), defaultValues: { full_name: '', email: '', phone: '', password: '', privacy: false } })
 
   if (isAuthenticated) return <Navigate to={destination(state)} replace />
 
   const submit = handleSubmit(async (values) => {
     setFailure(undefined)
+    const { full_name, email, phone, password } = values
     try {
-      await unwrap(api.POST('/auth/register', { body: values }))
+      await unwrap(api.POST('/auth/register', { body: { full_name, email, phone, password } }))
     } catch (error) {
       const normalized =
         error instanceof ApiError && error.status === 409 ? { message: TAKEN, fields: { email: TAKEN } } : normalizeError(error)
@@ -65,6 +67,28 @@ export default function Register() {
           <Field label="Correo" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
           <Field label="Teléfono" type="tel" autoComplete="tel" inputMode="tel" error={errors.phone?.message} {...register('phone')} />
           <PasswordField label="Contraseña" autoComplete="new-password" hint={`Entre ${PASSWORD_MIN} y ${PASSWORD_MAX} caracteres.`} error={errors.password?.message} {...register('password')} />
+          <div className="field">
+            <div className="check">
+              <input
+                id={privacyId}
+                type="checkbox"
+                aria-invalid={errors.privacy ? true : undefined}
+                aria-describedby={errors.privacy ? `${privacyId}-error` : undefined}
+                {...register('privacy')}
+              />
+              <label htmlFor={privacyId}>
+                He leído el{' '}
+                <Link className="text-link" to="/privacidad" target="_blank" rel="noreferrer">
+                  aviso de privacidad
+                </Link>
+              </label>
+            </div>
+            {errors.privacy && (
+              <p className="field__error" id={`${privacyId}-error`}>
+                {errors.privacy.message}
+              </p>
+            )}
+          </div>
           {failure && <ErrorNotice error={failure} />}
           <button type="submit" className="btn btn--primary btn--block" disabled={isSubmitting}>
             {isSubmitting ? 'Creando cuenta…' : 'Crear cuenta'}

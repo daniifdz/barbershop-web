@@ -37,4 +37,6 @@ export const registerSchema = z.object({
     .string()
     .min(PASSWORD_MIN, `Escribe al menos ${PASSWORD_MIN} caracteres.`)
     .max(PASSWORD_MAX, `Usa como máximo ${PASSWORD_MAX} caracteres.`),
+  // Only for the form: the API's UserCreate rejects extra fields, so it is never sent.
+  privacy: z.boolean().refine((value) => value, 'Marca la casilla para confirmar que has leído el aviso de privacidad.'),
 })

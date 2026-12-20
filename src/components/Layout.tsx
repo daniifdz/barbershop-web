@@ -11,6 +11,7 @@ const TITLES: Record<string, string> = {
   '/registro': 'crear cuenta',
   '/reservar': 'reservar cita',
   '/mis-citas': 'mis citas',
+  '/privacidad': 'aviso de privacidad',
 }
 
 export function Layout() {

@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router'
+import { Link, Outlet } from 'react-router'
 
 const TEXT = 'Proyecto de demostración: usa datos de prueba, no introduzcas datos personales reales.'
 
@@ -17,8 +17,11 @@ export function DemoFooter() {
     <>
       <Outlet />
       <footer className="page-foot">
-        <div className="wrap">
+        <div className="wrap page-foot__row">
           <DemoNotice line />
+          <Link className="demo-line" to="/privacidad">
+            Privacidad
+          </Link>
         </div>
       </footer>
     </>
