@@ -50,6 +50,7 @@ Copy `.env.example` to `.env`. Everything prefixed with `VITE_` is embedded in t
 | --- | --- | --- |
 | `VITE_API_URL` | empty (use the `/api` proxy) | Base URL of the API. **Required in production.** |
 | `VITE_SHOP_NAME` | `Barbería` | Business name shown across the site |
+| `VITE_SHOP_EMAIL` | empty | Contact email on the landing page and the privacy notice. Without a value, the site shows no contact email; on the real instance it is set in Vercel. |
 
 ## Deploying
 
@@ -96,7 +97,7 @@ it survives that trip and a reload. Login and register requests never carry the 
 the query cache is emptied, and if `localStorage` is blocked or full the token is kept in memory.
 
 **Privacy and account deletion.** `/privacidad` is the privacy notice. It takes the business name from
-`VITE_SHOP_NAME` and the contact email from `src/content/shop.ts`, and hides the email when that is empty.
+`VITE_SHOP_NAME` and the contact email from `VITE_SHOP_EMAIL`, and hides the email when that is empty.
 Its "Tu sesión" section describes what `src/auth/session.ts` does, so keep them in step. Sign-up requires
 ticking "He leído el aviso de privacidad"; the box is never sent to the API. Signed-in users can delete
 their account from `/cuenta` after confirming with their password (`POST /auth/me/delete`): a wrong password
