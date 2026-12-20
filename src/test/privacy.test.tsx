@@ -23,8 +23,8 @@ describe('privacy notice', () => {
 
   it('shows every section, the business name and the contact email', async () => {
     renderApp('/privacidad')
-    const main = await screen.findByRole('main')
-    expect(within(main).getByRole('heading', { level: 1, name: 'Aviso de privacidad' })).toBeInTheDocument()
+    await screen.findByRole('heading', { level: 1, name: 'Aviso de privacidad' })
+    const main = screen.getByRole('main')
     expect(within(main).getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual(SECTIONS)
     expect(main).toHaveTextContent('Barbería. Contacto:')
     expect(within(main).getAllByRole('link', { name: shop.email })[0]).toHaveAttribute('href', `mailto:${shop.email}`)
@@ -42,8 +42,8 @@ describe('privacy notice', () => {
   it('hides the contact email when there is none', async () => {
     shop.email = ''
     renderApp('/privacidad')
-    const main = await screen.findByRole('main')
-    expect(within(main).getByRole('heading', { level: 1, name: 'Aviso de privacidad' })).toBeInTheDocument()
+    await screen.findByRole('heading', { level: 1, name: 'Aviso de privacidad' })
+    const main = screen.getByRole('main')
     expect(main).not.toHaveTextContent('Contacto:')
     expect(within(main).queryByRole('link', { name: /@/ })).not.toBeInTheDocument()
     expect(document.body).not.toHaveTextContent(/undefined|null|mailto/)
