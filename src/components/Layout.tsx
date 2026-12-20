@@ -11,10 +11,16 @@ const TITLES: Record<string, string> = {
   '/registro': 'crear cuenta',
   '/reservar': 'reservar cita',
   '/mis-citas': 'mis citas',
+  '/cuenta': 'mi cuenta',
+  '/privacidad': 'aviso de privacidad',
+}
+
+export interface HomeState {
+  accountDeleted?: boolean
 }
 
 export function Layout() {
-  const { pathname, hash } = useLocation()
+  const { pathname, hash, state } = useLocation()
   const previous = useRef(pathname)
 
   useEffect(() => {
@@ -47,6 +53,9 @@ export function Layout() {
       >
         <Outlet />
       </Suspense>
+      <div className="server-notice flash-notice" role="status">
+        {(state as HomeState | null)?.accountDeleted && <p>Tu cuenta se ha borrado.</p>}
+      </div>
       <ServerNotice />
     </>
   )

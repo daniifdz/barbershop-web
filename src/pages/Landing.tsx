@@ -102,9 +102,11 @@ export default function Landing() {
                     <a className="link" href={shop.mapUrl} target="_blank" rel="noreferrer">
                       Ver la zona
                     </a>
-                    <a className="link" href={`mailto:${shop.email}`}>
-                      Escríbenos
-                    </a>
+                    {shop.email && (
+                      <a className="link" href={`mailto:${shop.email}`}>
+                        Escríbenos
+                      </a>
+                    )}
                   </div>
                   <div className="visit__col">
                     <Hours />
@@ -191,6 +193,7 @@ export default function Landing() {
                 © {new Date().getFullYear()} {SHOP_NAME}
               </span>
               <Link to="/mis-citas">Mis citas</Link>
+              <Link to="/privacidad">Privacidad</Link>
             </div>
             <DemoNotice line />
           </div>

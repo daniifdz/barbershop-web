@@ -143,6 +143,7 @@ describe('too many attempts', () => {
     await user.type(screen.getByLabelText('Correo'), 'ana@example.com')
     await user.type(screen.getByLabelText('Teléfono'), '600000000')
     await user.type(screen.getByLabelText('Contraseña'), 'secreta123')
+    await user.click(screen.getByRole('checkbox', { name: 'He leído el aviso de privacidad' }))
     await user.click(screen.getByRole('button', { name: 'Crear cuenta' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(MESSAGE)

@@ -1,0 +1,44 @@
+import { screen, within } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { renderApp } from './render'
+
+const SECTIONS = [
+  'Responsable',
+  'Qué datos guardamos',
+  'Para qué',
+  'Base legal',
+  'Cuánto tiempo',
+  'Quién trata tus datos',
+  'Tu sesión',
+  'Tus derechos',
+  'Proyecto de demostración',
+]
+
+describe('privacy notice', () => {
+  it('shows every section and the business name', async () => {
+    renderApp('/privacidad')
+    await screen.findByRole('heading', { level: 1, name: 'Aviso de privacidad' })
+    const main = screen.getByRole('main')
+    expect(within(main).getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual(SECTIONS)
+    expect(main).toHaveTextContent('Barbería.')
+    expect(main).toHaveTextContent('Agencia Española de Protección de Datos')
+    expect(document.body).not.toHaveTextContent(/undefined|null/)
+    expect(document.title).toBe('Barbería: aviso de privacidad')
+  })
+
+  it('says where the session is really kept', async () => {
+    renderApp('/privacidad')
+    const section = (await screen.findByRole('heading', { name: 'Tu sesión' })).parentElement!
+    expect(section).toHaveTextContent('localStorage')
+  })
+
+  it.each([
+    ['/', false],
+    ['/mis-citas', true],
+    ['/privacidad', false],
+  ])('is linked from the footer of %s', async (path, signedIn) => {
+    renderApp(path, { signedIn })
+    const footer = await screen.findByRole('contentinfo')
+    expect(within(footer).getByRole('link', { name: 'Privacidad' })).toHaveAttribute('href', '/privacidad')
+  })
+})
