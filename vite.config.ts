@@ -27,8 +27,9 @@ export default defineConfig(({ mode }) => {
     test: {
       environment: 'jsdom',
       setupFiles: './src/test/setup.ts',
-      env: { VITE_API_URL: '', VITE_SHOP_NAME: '' },
+      env: { VITE_API_URL: '', VITE_SHOP_NAME: '', VITE_SHOP_EMAIL: '' },
       restoreMocks: true,
+      unstubEnvs: true,
     },
   }
 })
