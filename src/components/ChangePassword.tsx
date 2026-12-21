@@ -63,7 +63,7 @@ export function ChangePassword() {
   }, clearNotices)
 
   return (
-    <section className="form-stack account-section" aria-labelledby="password-h">
+    <section className="stack account-section" aria-labelledby="password-h">
       <h2 id="password-h">Cambiar contraseña</h2>
       <p>Si te han dado una contraseña temporal, cámbiala aquí.</p>
       <form className="form-stack" onSubmit={submit} noValidate>

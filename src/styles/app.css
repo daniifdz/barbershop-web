@@ -419,6 +419,10 @@ footer.closing > .wrap {
 .account-section h2 {
   font-size: var(--t-h3);
 }
+/* .stack shrinks its children to their content; the form keeps the full width. */
+.account-section > form {
+  width: 100%;
+}
 
 /* ---------- privacy notice ---------- */
 .prose section + section {
