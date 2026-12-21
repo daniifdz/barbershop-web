@@ -1,9 +1,12 @@
 import { useState, type ComponentProps } from 'react'
 import { Field } from './Field'
 
-type Props = Omit<ComponentProps<typeof Field>, 'type' | 'action'>
+type Props = Omit<ComponentProps<typeof Field>, 'type' | 'action'> & {
+  /** What the toggle shows or hides, for its accessible name: tells several passwords apart on one screen. */
+  toggleSubject?: string
+}
 
-export function PasswordField(props: Props) {
+export function PasswordField({ toggleSubject = 'contraseña', ...props }: Props) {
   const [visible, setVisible] = useState(false)
   return (
     <Field
@@ -13,7 +16,7 @@ export function PasswordField(props: Props) {
         <button
           type="button"
           className="field__toggle"
-          aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+          aria-label={`${visible ? 'Ocultar' : 'Mostrar'} ${toggleSubject}`}
           aria-pressed={visible}
           aria-controls={inputId}
           onClick={() => setVisible((value) => !value)}

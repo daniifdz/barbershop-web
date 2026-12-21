@@ -62,12 +62,14 @@ export function ChangePassword() {
       <form className="form-stack" onSubmit={submit} noValidate>
         <PasswordField
           label="Contraseña actual"
+          toggleSubject="contraseña actual"
           autoComplete="current-password"
           error={errors.current_password?.message}
           {...register('current_password')}
         />
         <PasswordField
           label="Nueva contraseña"
+          toggleSubject="contraseña nueva"
           autoComplete="new-password"
           hint={`Entre ${PASSWORD_MIN} y ${PASSWORD_MAX} caracteres.`}
           error={errors.new_password?.message}
@@ -75,6 +77,7 @@ export function ChangePassword() {
         />
         <PasswordField
           label="Repite la nueva contraseña"
+          toggleSubject="repetición de la contraseña nueva"
           autoComplete="new-password"
           error={errors.repeat_password?.message}
           {...register('repeat_password')}
