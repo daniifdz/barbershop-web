@@ -7,6 +7,7 @@ import { ApiError, normalizeError, type NormalizedError } from '../api/errors'
 import { deleteAccountSchema } from '../auth/schemas'
 import { session } from '../auth/session'
 import { useAuth } from '../auth/useAuth'
+import { ChangePassword } from '../components/ChangePassword'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { PasswordField } from '../components/PasswordField'
 import { ErrorNotice } from '../components/states'
@@ -78,7 +79,8 @@ export default function Account() {
       <div className="wrap narrow">
         <h1 className="page__title">Mi cuenta</h1>
         {user && <p>Has entrado como {user.email}.</p>}
-        <section className="stack account-delete" aria-labelledby="delete-h">
+        <ChangePassword />
+        <section className="stack account-section" aria-labelledby="delete-h">
           <h2 id="delete-h">Borrar mi cuenta</h2>
           <p>{CONSEQUENCES}</p>
           <button type="button" className="btn btn--secondary" onClick={() => setDeleting(true)}>

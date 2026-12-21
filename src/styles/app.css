@@ -413,10 +413,10 @@ footer.closing > .wrap {
 }
 
 /* ---------- account ---------- */
-.account-delete {
+.account-section {
   margin-top: var(--s-7);
 }
-.account-delete h2 {
+.account-section h2 {
   font-size: var(--t-h3);
 }
 
