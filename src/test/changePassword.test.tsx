@@ -231,6 +231,32 @@ describe('change password', () => {
     await waitFor(() => expect(repeat).not.toHaveAttribute('aria-invalid'))
   })
 
+  it('moves focus to the notice after every success', async () => {
+    answer(204)
+    const { user } = renderApp('/cuenta', { signedIn: true })
+    for (let time = 1; time <= 2; time++) {
+      const { region } = await send(user)
+      const notice = await region.findByText('Contraseña cambiada.')
+      await waitFor(() => expect(notice).toHaveFocus())
+      expect(notice).toHaveAttribute('role', 'status')
+    }
+  })
+
+  it.each([
+    ['403', 403, 'incorrect password', 'current', 'Contraseña incorrecta.'],
+    ['422', 422, SAME_DETAIL, 'next', DIFFERENT],
+  ] as const)('on a %s after a success focuses the field, not the notice', async (_, status, detail, field, message) => {
+    answer(204)
+    const { user } = renderApp('/cuenta', { signedIn: true })
+    const { region } = await send(user)
+    await region.findByRole('status')
+
+    answer(status, detail)
+    const fields = await send(user)
+    await expectFieldError(fields[field], message)
+    expect(region.queryByText('Contraseña cambiada.')).not.toBeInTheDocument()
+  })
+
   it('cannot be sent twice while it is being sent', async () => {
     let calls = 0
     let release = () => {}
