@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { api, unwrap } from '../api/client'
 import { ApiError, normalizeError, type NormalizedError } from '../api/errors'
@@ -13,6 +13,7 @@ const WRONG_PASSWORD = 'Contraseña incorrecta.'
 export function ChangePassword() {
   const [failure, setFailure] = useState<NormalizedError>()
   const [changed, setChanged] = useState(false)
+  const notice = useRef<HTMLParagraphElement>(null)
   const {
     register,
     handleSubmit,
@@ -23,6 +24,12 @@ export function ChangePassword() {
     resolver: zodResolver(changePasswordSchema),
     defaultValues: { current_password: '', new_password: '', repeat_password: '' },
   })
+
+  // The submit button loses focus when it is disabled, and a status inserted with its text is often not
+  // announced: focusing the notice solves both.
+  useEffect(() => {
+    if (changed) notice.current?.focus()
+  }, [changed])
 
   const showFailure = (error: unknown) => {
     // A wrong password is not an ended session: it stays open. A 401 is handled by the client like anywhere else.
@@ -84,7 +91,7 @@ export function ChangePassword() {
         />
         {failure && <ErrorNotice error={failure} />}
         {changed && (
-          <p className="notice" role="status">
+          <p ref={notice} tabIndex={-1} className="notice" role="status">
             Contraseña cambiada.
           </p>
         )}
