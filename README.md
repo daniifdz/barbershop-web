@@ -103,6 +103,9 @@ ticking "He leído el aviso de privacidad"; the box is never sent to the API. Si
 their account from `/cuenta` after confirming with their password (`POST /auth/me/delete`): a wrong password
 is shown on the field without ending the session.
 
+**Password change.** Signed-in users can change their password from `/cuenta` (`POST /auth/me/password`), for
+example a temporary one given by the administrator. The session stays open.
+
 **Money and joins.** Prices arrive as strings and are formatted with `Intl` without float arithmetic.
 `/appointments/me` carries only ids, so names and prices are joined on the client; the price shown is the
 service's current one.

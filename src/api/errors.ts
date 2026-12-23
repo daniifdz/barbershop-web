@@ -47,11 +47,14 @@ const BY_STATUS: Record<number, string> = {
   422: 'Revisa los datos e inténtalo de nuevo.',
 }
 
+export const SAME_PASSWORD = 'La nueva contraseña debe ser distinta de la actual.'
+
 // Known English messages from the API. Anything else gets a neutral Spanish message.
 const DETAILS: [RegExp, string][] = [
   [/incorrect email or password/i, 'El correo o la contraseña no son correctos.'],
   [/invalid or missing token/i, 'Tu sesión ha caducado. Vuelve a entrar.'],
   [/(email|user).*(already|registered|exists|taken)|already.*(email|registered)/i, 'Ya existe una cuenta con ese correo.'],
+  [/new password must be different/i, SAME_PASSWORD],
   [/past/i, 'Esa hora ya ha pasado. Elige otra.'],
   [/not found/i, 'No hemos encontrado lo que buscabas.'],
 ]
@@ -114,6 +117,7 @@ export function normalizeError(error: unknown, rejected?: string): NormalizedErr
   const known = translate(detail)
   const fields: Record<string, string> = {}
   if (known === 'Ya existe una cuenta con ese correo.') fields.email = known
+  if (known === SAME_PASSWORD) fields.new_password = known
   const neutral = rejected ?? BY_STATUS[status] ?? REJECTED
   return { message: known ?? neutral, fields }
 }

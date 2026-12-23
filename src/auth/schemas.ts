@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { SAME_PASSWORD } from '../api/errors'
 
 const email = z
   .string()
@@ -29,14 +30,16 @@ export const loginSchema = z.object({
 export const PASSWORD_MIN = 8
 export const PASSWORD_MAX = 128
 
+const newPassword = z
+  .string()
+  .min(PASSWORD_MIN, `Escribe al menos ${PASSWORD_MIN} caracteres.`)
+  .max(PASSWORD_MAX, `Usa como máximo ${PASSWORD_MAX} caracteres.`)
+
 export const registerSchema = z.object({
   full_name: z.string().trim().min(1, 'Escribe tu nombre.').max(100, 'Usa como máximo 100 caracteres.'),
   email,
   phone,
-  password: z
-    .string()
-    .min(PASSWORD_MIN, `Escribe al menos ${PASSWORD_MIN} caracteres.`)
-    .max(PASSWORD_MAX, `Usa como máximo ${PASSWORD_MAX} caracteres.`),
+  password: newPassword,
   // Only for the form: the API's UserCreate rejects extra fields, so it is never sent.
   privacy: z.boolean().refine((value) => value, 'Marca la casilla para confirmar que has leído el aviso de privacidad.'),
 })
@@ -44,3 +47,16 @@ export const registerSchema = z.object({
 export const deleteAccountSchema = z.object({
   password: z.string().min(1, 'Escribe tu contraseña.'),
 })
+
+export const changePasswordSchema = z
+  .object({
+    current_password: z.string().min(1, 'Escribe tu contraseña actual.'),
+    new_password: newPassword,
+    // Only for the form: it is never sent.
+    repeat_password: z.string(),
+  })
+  .refine((values) => values.new_password !== values.current_password, { path: ['new_password'], message: SAME_PASSWORD })
+  .refine((values) => values.repeat_password === values.new_password, {
+    path: ['repeat_password'],
+    message: 'Las contraseñas no coinciden.',
+  })

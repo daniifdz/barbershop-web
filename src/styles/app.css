@@ -413,11 +413,15 @@ footer.closing > .wrap {
 }
 
 /* ---------- account ---------- */
-.account-delete {
+.account-section {
   margin-top: var(--s-7);
 }
-.account-delete h2 {
+.account-section h2 {
   font-size: var(--t-h3);
+}
+/* .stack shrinks its children to their content; the form keeps the full width. */
+.account-section > form {
+  width: 100%;
 }
 
 /* ---------- privacy notice ---------- */
